@@ -8,6 +8,10 @@ import (
 
 func main() {
 	fundamentos.RunVariables()
-	fmt.Println(">>> Valor padrão das variáveis: <<<")
+	
+	fmt.Println("\n>>> Valor padrão das variáveis: <<<\n")
 	fundamentos.RunVariablesDefaultValues()
+
+	fmt.Println(">>> Operadores: <<<\n")
+	fundamentos.RunOperators()
 }
