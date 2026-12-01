@@ -29,4 +29,7 @@ func main() {
 
 	fmt.Println("\n>>> Loops: <<<\n")
 	fundamentos.RunLoops()
+
+	fmt.Println("\n>>> Estruturas de repetição: <<<\n")
+	fundamentos.RunThree()
 }

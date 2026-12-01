@@ -47,5 +47,4 @@ func RunLoops() {
 		fmt.Println("while_index:", j)
 		j++
 	}
-
 }
