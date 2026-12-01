@@ -8,7 +8,7 @@ import (
 
 func main() {
 	fundamentos.RunVariables()
-	
+
 	fmt.Println("\n>>> Valor padrão das variáveis: <<<\n")
 	fundamentos.RunVariablesDefaultValues()
 
@@ -20,4 +20,7 @@ func main() {
 
 	fmt.Println("\n>>> Tamanho dos números: <<<\n")
 	fundamentos.RunSizeOfNumbers()
+
+	fmt.Println("\n>>> Type Casting: <<<\n")
+	fundamentos.RunTypeCasting()
 }
