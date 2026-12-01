@@ -17,4 +17,7 @@ func main() {
 
 	fmt.Println("\n>>> Constantes: <<<\n")
 	fundamentos.RunConstants()
+
+	fmt.Println("\n>>> Tamanho dos números: <<<\n")
+	fundamentos.RunSizeOfNumbers()
 }
