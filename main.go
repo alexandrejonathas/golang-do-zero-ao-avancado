@@ -23,4 +23,7 @@ func main() {
 
 	fmt.Println("\n>>> Type Casting: <<<\n")
 	fundamentos.RunTypeCasting()
+
+	fmt.Println("\n>>> Estruturas condicionais: <<<\n")
+	fundamentos.RunConditionalStatements()
 }
