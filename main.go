@@ -14,4 +14,7 @@ func main() {
 
 	fmt.Println(">>> Operadores: <<<\n")
 	fundamentos.RunOperators()
+
+	fmt.Println("\n>>> Constantes: <<<\n")
+	fundamentos.RunConstants()
 }
