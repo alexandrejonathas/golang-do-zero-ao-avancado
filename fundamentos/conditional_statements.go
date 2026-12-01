@@ -36,7 +36,7 @@ func RunConditionalStatements() {
 		fmt.Println("Insuficiente!")
 	}
 
-	var salario float64 = 999.0
+	var salario float64 = 1000.0
 	var salarioMaisBonus float64
 	if salario <= 1000 {
 		salarioMaisBonus = salario + 100.0

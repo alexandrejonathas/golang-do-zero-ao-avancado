@@ -26,4 +26,7 @@ func main() {
 
 	fmt.Println("\n>>> Estruturas condicionais: <<<\n")
 	fundamentos.RunConditionalStatements()
+
+	fmt.Println("\n>>> Loops: <<<\n")
+	fundamentos.RunLoops()
 }
