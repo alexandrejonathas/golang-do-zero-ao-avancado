@@ -1,7 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/fundamentos"
+)
 
 func main() {
-    fmt.Println("Hello, World!")
+	fundamentos.RunVariables()
+	fmt.Println(">>> Valor padrão das variáveis: <<<")
+	fundamentos.RunVariablesDefaultValues()
 }
