@@ -4,7 +4,6 @@ import "fmt"
 
 
 func RunMaps() {
-	fmt.Println(">>> Maps: <<<")
 
 	// Criando um map
 	mapa := make(map[string]int)

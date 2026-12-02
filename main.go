@@ -10,38 +10,38 @@ func main() {
 	/*
 	fundamentos.RunVariables()
 
-	fmt.Println("\n>>> Valor padrão das variáveis: <<<\n")
+	fmt.Printf("\n>>> Valor padrão das variáveis: <<<\n")
 	fundamentos.RunVariablesDefaultValues()
 
-	fmt.Println(">>> Operadores: <<<\n")
+	fmt.Printf(">>> Operadores: <<<\n")
 	fundamentos.RunOperators()
 
-	fmt.Println("\n>>> Constantes: <<<\n")
+	fmt.Printf("\n>>> Constantes: <<<\n")
 	fundamentos.RunConstants()
 
-	fmt.Println("\n>>> Tamanho dos números: <<<\n")
+	fmt.Printf("\n>>> Tamanho dos números: <<<\n")
 	fundamentos.RunSizeOfNumbers()
 
-	fmt.Println("\n>>> Type Casting: <<<\n")
+	fmt.Printf("\n>>> Type Casting: <<<\n")
 	fundamentos.RunTypeCasting()
 
-	fmt.Println("\n>>> Estruturas condicionais: <<<\n")
+	fmt.Printf("\n>>> Estruturas condicionais: <<<\n")
 	fundamentos.RunConditionalStatements()
 
-	fmt.Println("\n>>> Loops: <<<\n")
+	fmt.Printf("\n>>> Loops: <<<\n")
 	fundamentos.RunLoops()
 
-	fmt.Println("\n>>> Estruturas de repetição: <<<\n")
+	fmt.Printf("\n>>> Estruturas de repetição: <<<\n")
 	fundamentos.RunTree()
 	
-	fmt.Println("\n>>> Listas: <<<\n")
+	fmt.Printf("\n>>> Listas: <<<\n")
 	fundamentos.RunLists()
 	
-	fmt.Println("\n>>> Arrays vs Slices: <<<\n")
+	fmt.Printf("\n>>> Arrays vs Slices: <<<\n")
 	fundamentos.RunArrayVsSlices()
 	*/
 
-	fmt.Println("\n>>> Maps: <<<\n")
+	fmt.Printf("\n>>> Maps: <<<\n")
 	fundamentos.RunMaps()
 	
 }
