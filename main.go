@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/fundamentos"
+	structs "github.com/alexandrejonathas/golang-do-zero-ao-avancado/estruturas"
 )
 
 // Funções init são executadas antes da função main
@@ -106,9 +106,12 @@ func main() {
 	} else {
 		fmt.Println("Resultado da divisão nomeada:", resultadoDivisaoNomeada)
 	}
-	*/
-
+	
 	fmt.Printf("\n>>> Ponteiros: <<<\n")
 	fundamentos.RunPointers()
+	*/
+
+	fmt.Printf("\n>>> Estruturas: <<<\n")
+	structs.RunStructs()
 
 }
