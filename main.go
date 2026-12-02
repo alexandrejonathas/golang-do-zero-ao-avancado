@@ -6,7 +6,17 @@ import (
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/fundamentos"
 )
 
+// Funções init são executadas antes da função main
+func init() {
+	fmt.Println("Iniciando o programa...")
+}
+
+func end() {
+	fmt.Println("Finalizando o programa...")
+}
+
 func main() {
+	defer end() // Garantindo que a função end seja chamada ao final do main
 	/*
 	fundamentos.RunVariables()
 
@@ -39,9 +49,62 @@ func main() {
 	
 	fmt.Printf("\n>>> Arrays vs Slices: <<<\n")
 	fundamentos.RunArrayVsSlices()
-	*/
-
+	
 	fmt.Printf("\n>>> Maps: <<<\n")
 	fundamentos.RunMaps()
+	*/
+
+	fmt.Printf("\n>>> Funções: <<<\n")
+	resultadoSoma := fundamentos.Soma(10, 5)
+	fmt.Println("Resultado da soma:", resultadoSoma)
+
+	resultadoSubtracao := fundamentos.Subtracao(10, 5)
+	fmt.Println("Resultado da subtração:", resultadoSubtracao)
+
+	resultadoMultiplicacao := fundamentos.Multiplicacao(10, 5)
+	fmt.Println("Resultado da multiplicação:", resultadoMultiplicacao)
+
+	resultadoDivisao, err := fundamentos.Divisao(10, 0)
+	if err != nil {
+		fmt.Println("Erro na divisão:", err)
+	} else {
+		fmt.Println("Resultado da divisão:", resultadoDivisao)
+	}
+
+	divisaoSegura, err := fundamentos.Divisao(10, 2)
+	if err != nil {
+		fmt.Println("Erro na divisão:", err)
+	} else {
+		fmt.Println("Resultado da divisão segura:", divisaoSegura)
+	}
 	
+
+	fundamentos.ImprimirMensagem("Esta é uma mensagem de teste.")
+
+	fundamentos.RunFuncoesAnonimas()
+
+	resultadoSomaVariadica := fundamentos.SomaVariadica(1, 2, 3, 4, 5)
+	fmt.Println("Resultado da soma variádica:", resultadoSomaVariadica)
+
+	resultadoFatorial := fundamentos.Fatorial(5)
+	fmt.Println("Resultado do fatorial:", resultadoFatorial)
+
+	resultadoOperacao := fundamentos.ExecutarOperacao(10, 5, fundamentos.Soma)
+	fmt.Println("Resultado da operação (soma):", resultadoOperacao)
+
+	resultadoOperacaoSubtracao := fundamentos.ExecutarOperacao(10, 5, fundamentos.Subtracao)
+	fmt.Println("Resultado da operação (subtração):", resultadoOperacaoSubtracao)
+
+	resultadoOperacaoMultiplicacao := fundamentos.ExecutarOperacao(10, 5, fundamentos.Multiplicacao)
+	fmt.Println("Resultado da operação (multiplicação):", resultadoOperacaoMultiplicacao)
+
+	fundamentos.RunFuncoesAnonimasComoArgumentos()
+
+	resultadoDivisaoNomeada, err := fundamentos.DivisaoNomeada(10, 2)
+	if err != nil {
+		fmt.Println("Erro na divisão:", err)
+	} else {
+		fmt.Println("Resultado da divisão nomeada:", resultadoDivisaoNomeada)
+	}
+
 }
