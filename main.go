@@ -52,7 +52,7 @@ func main() {
 	
 	fmt.Printf("\n>>> Maps: <<<\n")
 	fundamentos.RunMaps()
-	*/
+	
 
 	fmt.Printf("\n>>> Funções: <<<\n")
 	resultadoSoma := fundamentos.Soma(10, 5)
@@ -106,5 +106,9 @@ func main() {
 	} else {
 		fmt.Println("Resultado da divisão nomeada:", resultadoDivisaoNomeada)
 	}
+	*/
+
+	fmt.Printf("\n>>> Ponteiros: <<<\n")
+	fundamentos.RunPointers()
 
 }
