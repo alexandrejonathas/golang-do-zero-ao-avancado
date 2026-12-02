@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	structs "github.com/alexandrejonathas/golang-do-zero-ao-avancado/estruturas"
+	estruturas "github.com/alexandrejonathas/golang-do-zero-ao-avancado/estruturas"
 )
 
 // Funções init são executadas antes da função main
@@ -112,6 +112,6 @@ func main() {
 	*/
 
 	fmt.Printf("\n>>> Estruturas: <<<\n")
-	structs.RunStructs()
+	estruturas.RunStructs()
 
 }
