@@ -33,8 +33,11 @@ func main() {
 
 	fmt.Println("\n>>> Estruturas de repetição: <<<\n")
 	fundamentos.RunTree()
-	*/
 	
 	fmt.Println("\n>>> Listas: <<<\n")
 	fundamentos.RunLists()
+	*/
+	
+	fmt.Println("\n>>> Arrays vs Slices: <<<\n")
+	fundamentos.RunArrayVsSlices()
 }
