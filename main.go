@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	/*
 	fundamentos.RunVariables()
 
 	fmt.Println("\n>>> Valor padrão das variáveis: <<<\n")
@@ -31,5 +32,9 @@ func main() {
 	fundamentos.RunLoops()
 
 	fmt.Println("\n>>> Estruturas de repetição: <<<\n")
-	fundamentos.RunThree()
+	fundamentos.RunTree()
+	*/
+	
+	fmt.Println("\n>>> Listas: <<<\n")
+	fundamentos.RunLists()
 }
