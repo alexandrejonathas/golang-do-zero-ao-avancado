@@ -36,8 +36,12 @@ func main() {
 	
 	fmt.Println("\n>>> Listas: <<<\n")
 	fundamentos.RunLists()
-	*/
 	
 	fmt.Println("\n>>> Arrays vs Slices: <<<\n")
 	fundamentos.RunArrayVsSlices()
+	*/
+
+	fmt.Println("\n>>> Maps: <<<\n")
+	fundamentos.RunMaps()
+	
 }
