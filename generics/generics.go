@@ -17,8 +17,14 @@ func reverse(slice []int) []int {
 	return newSlice
 }
 
+// Trabalhando com constraints, isso facilita a leitura do código quando existe um número muito grande de tipos
+// Na prática, uma constraint é uma interface que limita os tipos permitidos e indica quais operações ou métodos estão disponíveis
+type MeuTipo interface {
+	int | string
+}
+
 // Função que recebe e devolve um tipo generico para reaproveitar a lógica de reversão de um slice
-func reverseGeneric[T int | string](slice []T) []T {
+func reverseGeneric[T MeuTipo](slice []T) []T {
 	lenght := len(slice)
 
 	newSlice := make([]T, lenght)
