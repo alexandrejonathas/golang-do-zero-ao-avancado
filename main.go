@@ -142,5 +142,5 @@ func main() {
 
 	fmt.Printf("\n>>> Channel <<<\n")
 	//goroutines.RunSetList()
-	goroutines.RunSetListWithChannel()
+	goroutines.RunSetListWithChannelBuffer()
 }
