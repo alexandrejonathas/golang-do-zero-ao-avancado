@@ -132,11 +132,15 @@ func main() {
 	
 	fmt.Printf("\n>>> Estruturas de repetição: <<<\n")
 	exercicios.RunTree()
-	*/
-
+	
 	fmt.Printf("\n>>> GoRoutines <<<\n")
 	//goroutines.RunGoRoutines()
 	//goroutines.RunGoRoutinesWaitGroup()
 	goroutines.RunChangeNumber()
 	goroutines.RunChangeNumberWithMutex()
+	*/
+
+	fmt.Printf("\n>>> Channel <<<\n")
+	//goroutines.RunSetList()
+	goroutines.RunSetListWithChannel()
 }
