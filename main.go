@@ -136,5 +136,7 @@ func main() {
 
 	fmt.Printf("\n>>> GoRoutines <<<\n")
 	//goroutines.RunGoRoutines()
-	goroutines.RunGoRoutinesWaitGroup()
+	//goroutines.RunGoRoutinesWaitGroup()
+	goroutines.RunChangeNumber()
+	goroutines.RunChangeNumberWithMutex()
 }
