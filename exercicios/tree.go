@@ -1,6 +1,10 @@
-package fundamentos
+package exercicios
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/fatih/color"
+)
 
 // Desenhar uma arvore de natal em go
 // Exemplo de saída:
@@ -14,13 +18,15 @@ import "fmt"
 func RunTree() {
 	altura := 7
 
+	copa := color.New(color.FgGreen)
+	tronco := color.New(color.FgRed)
 	// Desenhar a parte superior da arvore
 	for i := 1; i <= altura; i++ {
 		for j := 1; j <= altura-i; j++ {
 			fmt.Print(" ")
 		}
 		for k := 1; k <= (2*i - 1); k++ {
-			fmt.Print("*")
+			copa.Print("*")
 		}
 		fmt.Println()
 	}
@@ -30,6 +36,6 @@ func RunTree() {
 		for j := 1; j <= altura-1; j++ {
 			fmt.Print(" ")
 		}
-		fmt.Println("*")
+		tronco.Println("*")
 	}
 }

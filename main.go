@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	recuperacao "github.com/alexandrejonathas/golang-do-zero-ao-avancado/recover"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/exercicios"
 )
 
 // Funções init são executadas antes da função main
@@ -40,9 +40,6 @@ func main() {
 
 	fmt.Printf("\n>>> Loops: <<<\n")
 	fundamentos.RunLoops()
-
-	fmt.Printf("\n>>> Estruturas de repetição: <<<\n")
-	fundamentos.RunTree()
 	
 	fmt.Printf("\n>>> Listas: <<<\n")
 	fundamentos.RunLists()
@@ -129,8 +126,11 @@ func main() {
 	
 	fmt.Printf("\n>>> Panic <<<\n")
 	panico.RunPanic()
-	*/
-
+	
 	fmt.Printf("\n>>> Recover <<<\n")
 	recuperacao.RunRecover()
+	*/
+
+	fmt.Printf("\n>>> Estruturas de repetição: <<<\n")
+	exercicios.RunTree()
 }
