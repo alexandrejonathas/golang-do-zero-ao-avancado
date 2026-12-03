@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/generics"
+	recuperacao "github.com/alexandrejonathas/golang-do-zero-ao-avancado/recover"
 )
 
 // Funções init são executadas antes da função main
@@ -123,8 +123,14 @@ func main() {
 	interfaces.RunInterfaces()
 	fmt.Printf("\n>>> Interface Vazia <<<\n")
 	interfaces.RunIterfacesVazias()
-	*/
-
+	
 	fmt.Printf("\n>>> Generics <<<\n")
 	generics.RunGenerics()
+	
+	fmt.Printf("\n>>> Panic <<<\n")
+	panico.RunPanic()
+	*/
+
+	fmt.Printf("\n>>> Recover <<<\n")
+	recuperacao.RunRecover()
 }
