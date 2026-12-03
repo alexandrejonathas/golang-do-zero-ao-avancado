@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/exercicios"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/goroutines"
 )
 
 // Funções init são executadas antes da função main
@@ -129,8 +129,12 @@ func main() {
 	
 	fmt.Printf("\n>>> Recover <<<\n")
 	recuperacao.RunRecover()
-	*/
-
+	
 	fmt.Printf("\n>>> Estruturas de repetição: <<<\n")
 	exercicios.RunTree()
+	*/
+
+	fmt.Printf("\n>>> GoRoutines <<<\n")
+	//goroutines.RunGoRoutines()
+	goroutines.RunGoRoutinesWaitGroup()
 }
