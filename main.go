@@ -3,8 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/exercicios"
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/interfaces"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/generics"
 )
 
 // Funções init são executadas antes da função main
@@ -116,14 +115,16 @@ func main() {
 	
 	fmt.Printf("\n>>> Herança <<<\n")
 	estruturas.RunInheritance()
-	*/
-
+	
 	fmt.Printf("\n>>> Exercicios <<<\n")
 	exercicios.RunMarket()
-
+	
 	fmt.Printf("\n>>> Interfaces <<<\n")
 	interfaces.RunInterfaces()
 	fmt.Printf("\n>>> Interface Vazia <<<\n")
 	interfaces.RunIterfacesVazias()
+	*/
 
+	fmt.Printf("\n>>> Generics <<<\n")
+	generics.RunGenerics()
 }
