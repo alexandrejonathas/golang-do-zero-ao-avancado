@@ -67,3 +67,34 @@ func RunInterfaces() {
 	ExibirGeometria(circulo)	
 
 }
+
+// Interface vazia ou any, é uma interface que não exige nenhum método. Como todo tipo em Go implementa ao menos zero métodos, 
+// qualquer valor satisfaz uma interface vazia e pode ser armazenado nela
+func RunIterfacesVazias() {
+
+	var valor interface{}
+
+	valor = "Texto"
+	fmt.Println(valor)
+
+	valor = 5
+	fmt.Println(valor)
+
+	var lista []interface{}
+
+	lista = append(lista, "Ola", 1, true)
+
+	fmt.Println(lista)
+
+	// any alias para interface vazia, presente desde o go 1.18
+	lista1 := []any{"José", 42, map[string]any{"casado": true},}
+	fmt.Println(lista1...)
+
+	for _, valor := range lista1 {
+		if v, ehString := valor.(string); ehString {
+			fmt.Println(v + " é string")
+		} else {
+			fmt.Println(valor)
+		}
+	}
+}

@@ -121,6 +121,9 @@ func main() {
 	fmt.Printf("\n>>> Exercicios <<<\n")
 	exercicios.RunMarket()
 
-	fmt.Printf("\n>>> Exercicios <<<\n")
+	fmt.Printf("\n>>> Interfaces <<<\n")
 	interfaces.RunInterfaces()
+	fmt.Printf("\n>>> Interface Vazia <<<\n")
+	interfaces.RunIterfacesVazias()
+
 }
