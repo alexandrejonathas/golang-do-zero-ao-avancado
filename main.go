@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/estruturas"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/exercicios"
 )
 
 // Funções init são executadas antes da função main
@@ -112,9 +112,11 @@ func main() {
 	
 	fmt.Printf("\n>>> Estruturas: <<<\n")
 	estruturas.RunStructs()
-	*/
-
+	
 	fmt.Printf("\n>>> Herança <<<\n")
 	estruturas.RunInheritance()
+	*/
 
+	fmt.Printf("\n>>> Exercicios <<<\n")
+	exercicios.RunMarket()
 }
