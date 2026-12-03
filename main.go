@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/exercicios"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/interfaces"
 )
 
 // Funções init são executadas antes da função main
@@ -119,4 +120,7 @@ func main() {
 
 	fmt.Printf("\n>>> Exercicios <<<\n")
 	exercicios.RunMarket()
+
+	fmt.Printf("\n>>> Exercicios <<<\n")
+	interfaces.RunInterfaces()
 }
