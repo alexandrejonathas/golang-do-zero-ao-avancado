@@ -2,6 +2,7 @@ package campaign
 
 import (
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 )
 
 type Service struct {
@@ -22,7 +23,7 @@ func (s Service) Create(newCampaignDto *contract.NewCampignDto) (string, error) 
 	err = s.Repository.Save(campaign)
 
 	if err != nil {
-		return "", err
+		return "", errs.ErrInternal
 	}
 
 	return campaign.ID, nil

@@ -6,6 +6,7 @@ import (
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -84,7 +85,7 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 	repositoryMock := new(repositoryMock)
 
 	// Cria uma validação para retornar o valor esperado com base na validação
-	repositoryMock.On("Save", mock.Anything).Return(errors.New("error to save on database"))
+	repositoryMock.On("Save", mock.Anything).Return(errs.ErrInternal)
 
 	service := campaign.Service{
 		Repository: repositoryMock,
@@ -94,7 +95,9 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 
 	assert.NotNil(id)
 	assert.NotNil(err)
-	assert.Equal("error to save on database", err.Error())
-
+	assert.True(errors.Is(errs.ErrInternal, err))
+	assert.Equal(errs.ErrInternal.Error(), err.Error())
+	
+	//Verifica ao final do test se todas as chamadas e configuradas no mock realmente aconteceram como combinado.
 	repositoryMock.AssertExpectations(t)
 }
