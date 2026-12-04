@@ -5,15 +5,21 @@ import (
 	"time"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"github.com/jaswdr/faker"
 	"github.com/stretchr/testify/assert"
+)
+
+var (
+	fake = faker.New()
+	name = fake.Lorem().Text(30)
+	content = fake.Lorem().Text(500)
+	emails = []string{fake.Internet().Email(), fake.Internet().Email()}
 )
 
 func TestNewCampaign(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
-	emails := []string{"alexandrejonathas@gmail.com", "morganamorais25@gmail.com"}
-	name := "Teste de campanha"
-	content := "Isso é apenas um teste de campanha"
+	
 	now := time.Now().Add(-time.Minute)
 
 	//action
@@ -31,38 +37,59 @@ func TestNewCampaign(t *testing.T) {
 func TestNewCampaignWithoutName(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
-	emails := []string{"alexandrejonathas@gmail.com", "morganamorais25@gmail.com"}
 	name := ""
-	content := "Isso é apenas um teste de campanha"
+	errorMessage := "name is required with min 5"
 
 	//action
 	_, err := campaign.NewCampaign(name, content, emails)
 	assert.Error(err)
-	assert.Equal("name is required", err.Error())
+	assert.Equal(errorMessage, err.Error())
+}
+
+func TestNewCampaignWithNameGreaterThanMaxLength(t *testing.T) {
+	assert := assert.New(t)
+	//arrange
+	name := fake.Lorem().Text(31)
+	errorMessage := "name is required with max 30"
+
+	//action
+	_, err := campaign.NewCampaign(name, content, emails)
+	assert.Error(err)
+	assert.Equal(errorMessage, err.Error())
 }
 
 func TestNewCampaignWithoutContent(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
-	emails := []string{"alexandrejonathas@gmail.com", "morganamorais25@gmail.com"}
-	name := "Teste de campanha"
 	content := ""
+	errorMessage := "content is required with min 20"
 
 	//action
 	_, err := campaign.NewCampaign(name, content, emails)
 	assert.Error(err)
-	assert.Equal("content is required", err.Error())
+	assert.Equal(errorMessage, err.Error())
+}
+
+func TestNewCampaignWithContentGreaterThanMaxLength(t *testing.T) {
+	assert := assert.New(t)
+	//arrange
+	content := fake.Lorem().Text(1050)
+	errorMessage := "content is required with max 1024"
+
+	//action
+	_, err := campaign.NewCampaign(name, content, emails)
+	assert.Error(err)
+	assert.Equal(errorMessage, err.Error())
 }
 
 func TestNewCampaignWithoutEmails(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
 	emails := []string{}
-	name := "Teste de campanha"
-	content := "Isso é apenas um teste de campanha"
+	errorMessage := "contacts is required with min 1"
 
 	//action
 	_, err := campaign.NewCampaign(name, content, emails)
 	assert.Error(err)
-	assert.Equal("emails is required", err.Error())
+	assert.Equal(errorMessage, err.Error())
 }

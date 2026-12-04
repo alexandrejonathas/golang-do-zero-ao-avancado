@@ -1,37 +1,25 @@
 package campaign
 
 import (
-	"errors"
 	"time"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/google/uuid"
 )
 
 type Contact struct {
-	Email string
+	Email string `validate:"email"`
 }
 
 type Campaign struct {
-	ID string
-	Name string
-	Content string
-	Contacts []Contact
-	CreatedAt time.Time
+	ID string `validate:"required"`
+	Name string `validate:"min=5,max=30"`
+	Content string `validate:"min=20,max=1024"`
+	Contacts []Contact `validate:"min=1,dive"`
+	CreatedAt time.Time `validate:"required"`
 }
 
 func NewCampaign(name string, content string, emails []string) (*Campaign, error) {
-
-	if name == "" {
-		return nil, errors.New("name is required")
-	}
-
-	if content == "" {
-		return nil, errors.New("content is required")
-	}
-
-	if len(emails) <= 0 {
-		return nil, errors.New("emails is required")
-	}
 
 	contacts := make([]Contact, len(emails))
 
@@ -39,11 +27,19 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 		contacts[i].Email = email
 	}
 
-	return &Campaign{
+	campaign := Campaign{
 		ID: uuid.New().String(),
 		Name: name,
 		Content: content,
 		Contacts: contacts,
 		CreatedAt: time.Now(),
-	}, nil
+	}
+
+	err := errs.ValidateStruct(campaign)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &campaign, nil
 }

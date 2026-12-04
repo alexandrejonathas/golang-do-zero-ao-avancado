@@ -14,7 +14,7 @@ import (
 var (
 	newCampaign = contract.NewCampignDto{
 		Name: "Teste de campanha",
-		Content: "Teste de conteudo",
+		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
 		Emails: []string{"alexandrejonathas@gmail.com"},
 	}
 )
@@ -75,7 +75,7 @@ func TestCreateCampaignWithoutName(t *testing.T) {
 
 	assert.Empty(id)
 	assert.NotNil(err)
-	assert.Equal("name is required", err.Error())
+	assert.Equal("name is required with min 5", err.Error())
 }
 
 func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
