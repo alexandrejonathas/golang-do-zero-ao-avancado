@@ -33,7 +33,7 @@ func (s *Service) List() ([]Campaign, error) {
 	list, err := s.Repository.List()
 
 	if err != nil {
-		return nil, err
+		return nil, errs.ErrInternal
 	}
 
 	return list, nil
