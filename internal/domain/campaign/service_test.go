@@ -30,6 +30,11 @@ func (r *repositoryMock) Save(campaign *campaign.Campaign) error {
 	return args.Error(0)
 }
 
+func (r *repositoryMock) List() ([]campaign.Campaign, error) {
+	args := r.Called()
+	return nil, args.Error(0)
+}
+
 func TestCreateCampaign(t *testing.T) {
 	assert := assert.New(t)
 

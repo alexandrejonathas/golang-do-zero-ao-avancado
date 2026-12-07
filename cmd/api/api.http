@@ -1,10 +1,10 @@
-GET http://localhost:3000
+GET http://localhost:3000/campaigns
 
 ###
 POST http://localhost:3000/campaigns
 
 {
-    "name": "Teste de campanha",
-    "content": "Isso é uma campanha de teste, para validar funcionamento da API.",
+    "name": "Teste de campanha 2",
+    "content": "Isso é uma campanha2 de teste, para validar funcionamento da API.",
     "emails": ["jonathas@mail.com", "morgana@mail.com"]
 }

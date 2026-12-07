@@ -10,3 +10,7 @@ func (c *CampaignRepository) Save(newCampaign *campaign.Campaign) error {
 	c.Campaigns = append(c.Campaigns, *newCampaign)
 	return nil
 }
+
+func (c *CampaignRepository) List() ([]campaign.Campaign, error) {
+	return c.Campaigns, nil
+}

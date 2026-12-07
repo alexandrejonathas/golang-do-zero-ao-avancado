@@ -25,7 +25,9 @@ func main() {
 		CampaignService: campaignService,
 	}
 
+	r.Get("/campaigns", handler.ListCampaign)
 	r.Post("/campaigns", handler.CreateCampaign)
+
 
 	http.ListenAndServe(":3000", r)
 }

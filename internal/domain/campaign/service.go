@@ -9,7 +9,7 @@ type Service struct {
 	Repository Repository
 }
 
-func (s Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
+func (s *Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
 	campaign, err := NewCampaign(
 		newCampaignDto.Name,
 		newCampaignDto.Content,
@@ -27,4 +27,14 @@ func (s Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error)
 	}
 
 	return campaign.ID, nil
+}
+
+func (s *Service) List() ([]Campaign, error) {
+	list, err := s.Repository.List()
+
+	if err != nil {
+		return nil, err
+	}
+
+	return list, nil
 }
