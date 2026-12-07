@@ -9,7 +9,7 @@ type Service struct {
 	Repository Repository
 }
 
-func (s Service) Create(newCampaignDto *contract.NewCampignDto) (string, error) {
+func (s Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
 	campaign, err := NewCampaign(
 		newCampaignDto.Name,
 		newCampaignDto.Content,

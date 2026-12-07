@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	newCampaign = contract.NewCampignDto{
+	newCampaign = contract.NewCampaignDto{
 		Name: "Teste de campanha",
 		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
 		Emails: []string{"alexandrejonathas@gmail.com"},
@@ -58,7 +58,7 @@ func TestCreateCampaign(t *testing.T) {
 func TestCreateCampaignWithoutName(t *testing.T) {
 	assert := assert.New(t)
 
-	inavlidCampaign := contract.NewCampignDto{
+	inavlidCampaign := contract.NewCampaignDto{
 		Name: "",
 		Content: "Teste de conteudo",
 		Emails: []string{"alexandrejonathas@gmail.com"},

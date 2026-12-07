@@ -1,6 +1,6 @@
 package contract
 
-type NewCampignDto struct {
+type NewCampaignDto struct {
 	Name string
 	Content string
 	Emails []string
