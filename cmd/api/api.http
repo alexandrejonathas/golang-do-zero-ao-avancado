@@ -1,6 +1,9 @@
 GET http://localhost:3000/campaigns
 
 ###
+GET http://localhost:3000/campaigns/841d2713-aa94-4bb4-8612-9f1ac8832ef1
+
+###
 POST http://localhost:3000/campaigns
 
 {

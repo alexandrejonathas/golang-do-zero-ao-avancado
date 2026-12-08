@@ -5,11 +5,16 @@ import (
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 )
 
-type Service struct {
+type Service interface {
+	Create(newCampaignDto *contract.NewCampaignDto) (string, error)
+	List() ([]Campaign, error)
+}
+
+type ServiceImpl struct {
 	Repository Repository
 }
 
-func (s *Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
+func (s *ServiceImpl) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
 	campaign, err := NewCampaign(
 		newCampaignDto.Name,
 		newCampaignDto.Content,
@@ -29,7 +34,7 @@ func (s *Service) Create(newCampaignDto *contract.NewCampaignDto) (string, error
 	return campaign.ID, nil
 }
 
-func (s *Service) List() ([]Campaign, error) {
+func (s *ServiceImpl) List() ([]Campaign, error) {
 	list, err := s.Repository.List()
 
 	if err != nil {

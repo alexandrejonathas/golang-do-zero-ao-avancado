@@ -1,0 +1,21 @@
+package endpoints_test
+
+import (
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"github.com/stretchr/testify/mock"
+)
+
+type ServiceMock struct {
+	mock.Mock
+}
+
+func (s *ServiceMock) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
+	args := s.Called(newCampaignDto)
+	return args.String(0), args.Error(1)
+}
+
+func (s *ServiceMock) List() ([]campaign.Campaign, error) {
+	args := s.Called()
+	return args.Get(0).([]campaign.Campaign), args.Error(1)
+}

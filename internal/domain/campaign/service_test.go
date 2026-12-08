@@ -48,7 +48,7 @@ func TestCreateCampaign(t *testing.T) {
 			len(campaign.Contacts) == len(newCampaign.Emails)
 	})).Return(nil)
 
-	service := campaign.Service{
+	service := campaign.ServiceImpl{
 		Repository: repositoryMock,
 	}
 
@@ -72,7 +72,7 @@ func TestCreateCampaignWithoutName(t *testing.T) {
 	// Instancia o mock
 	repositoryMock := new(repositoryMock)
 
-	service := campaign.Service{
+	service := campaign.ServiceImpl{
 		Repository: repositoryMock,
 	}
 
@@ -92,7 +92,7 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Save", mock.Anything).Return(errs.ErrInternal)
 
-	service := campaign.Service{
+	service := campaign.ServiceImpl{
 		Repository: repositoryMock,
 	}
 

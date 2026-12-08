@@ -34,3 +34,4 @@ go.work.sum
 .vscode/
 
 tmp/
+/ANALISE_API.md

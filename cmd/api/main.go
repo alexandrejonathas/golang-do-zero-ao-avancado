@@ -17,15 +17,16 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
-	campaignService := campaign.Service{
+	campaignService := campaign.ServiceImpl{
 		Repository: &database.CampaignRepository{},
 	}
 
 	handler := endpoints.Handler{
-		CampaignService: campaignService,
+		CampaignService: &campaignService,
 	}
 
 	r.Get("/campaigns", endpoints.HandlerError(handler.ListCampaign))
+	r.Get("/campaigns/{id}", endpoints.HandlerError(handler.FindById))
 	r.Post("/campaigns", endpoints.HandlerError(handler.CreateCampaign))
 
 
