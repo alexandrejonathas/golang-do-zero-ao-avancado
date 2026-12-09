@@ -199,3 +199,121 @@ func TestCampaignFindByIdReturnError(t *testing.T) {
 
 	repositoryMock.AssertExpectations(t)
 }
+
+func TestCampaignDelete(t *testing.T) {
+	assert := assert.New(t)
+
+	// Instancia o mock
+	repositoryMock := new(RepositoryMock)
+
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("Delete", mock.Anything).Return(nil)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	err := service.Delete(uuid.NewString())
+
+	assert.Nil(err)
+
+	repositoryMock.AssertExpectations(t)
+}
+
+func TestCampaignDeleteReturnError(t *testing.T) {
+	assert := assert.New(t)
+
+	// Instancia o mock
+	repositoryMock := new(RepositoryMock)
+
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("Delete", mock.Anything).Return(campaign.ErrNotFound)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	err := service.Delete(uuid.NewString())
+
+	assert.NotNil(err)
+
+	repositoryMock.AssertExpectations(t)
+}
+
+func TestCampaignUpdate(t *testing.T) {
+	assert := assert.New(t)
+
+	// Instancia o mock
+	repositoryMock := new(RepositoryMock)
+
+	expectedCampaign := campaign.Campaign{
+		ID: uuid.NewString(),
+		Name: faker.New().Lorem().Text(10),
+		Content: faker.New().Lorem().Text(50),
+		CreatedAt: time.Now(),
+	}	
+	
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("FindById", mock.Anything).Return(&expectedCampaign, nil)
+
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("Update", mock.Anything).Return(nil)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	err := service.Update(uuid.NewString(), &contract.UpdateCampaignDto{
+		Name: faker.New().Lorem().Text(20),
+		Content: faker.New().Lorem().Text(100),
+		Emails: []string{faker.New().Internet().Email()},
+	})
+
+	assert.Nil(err)
+
+	repositoryMock.AssertExpectations(t)
+}
+
+func TestCampaignUpdateReturnError(t *testing.T) {
+	assert := assert.New(t)
+
+	// Instancia o mock
+	repositoryMock := new(RepositoryMock)
+
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("Delete", mock.Anything).Return(campaign.ErrNotFound)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	err := service.Delete(uuid.NewString())
+
+	assert.NotNil(err)
+
+	repositoryMock.AssertExpectations(t)
+}
+
+func TestCampaignUpdateNotFound(t *testing.T) {
+	assert := assert.New(t)
+
+	// Instancia o mock
+	repositoryMock := new(RepositoryMock)	
+	
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("FindById", mock.Anything).Return(nil, campaign.ErrNotFound)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	err := service.Update(uuid.NewString(), &contract.UpdateCampaignDto{
+		Name: faker.New().Lorem().Text(20),
+		Content: faker.New().Lorem().Text(100),
+		Emails: []string{faker.New().Internet().Email()},
+	})
+
+	assert.NotNil(err)
+
+	repositoryMock.AssertExpectations(t)
+}

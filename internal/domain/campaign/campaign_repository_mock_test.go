@@ -34,7 +34,7 @@ func (r *RepositoryMock) Delete(id string) error {
 	return args.Error(0)
 }
 
-func (r *RepositoryMock) Update(id string, cp campaign.Campaign) error {
+func (r *RepositoryMock) Update(id string, cp *campaign.Campaign) error {
 	args := r.Called(id)
 	return args.Error(0)
 }

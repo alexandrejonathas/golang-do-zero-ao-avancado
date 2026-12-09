@@ -25,3 +25,13 @@ func (r *ServiceMock) FindById(id string) (*campaign.Campaign, error) {
 	cp, _:= args.Get(0).(*campaign.Campaign)
 	return cp, args.Error(1)
 }
+
+func (r *ServiceMock) Delete(id string) error {
+	args := r.Called(id)
+	return args.Error(0)
+}
+
+func (s *ServiceMock) Update(id string, updateCampaignDto *contract.UpdateCampaignDto) error {
+	args := s.Called(id, updateCampaignDto)
+	return args.Error(0)
+}

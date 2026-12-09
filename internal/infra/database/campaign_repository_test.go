@@ -217,7 +217,7 @@ func TestCampaignRepositoryUpdate(t * testing.T) {
 	campaignExpected.Name = "Nome atualizado"
 	campaignExpected.Content = "Conteudo atualizado"
 
-	err := repository.Update(campaignExpected.ID, campaignExpected)
+	err := repository.Update(campaignExpected.ID, &campaignExpected)
 
 	assert.Nil(err)
 }
@@ -249,7 +249,7 @@ func TestCampaignRepositoryUpdateReturnNotFound(t * testing.T) {
 		CreatedAt: time.Now(),
 	})
 
-	err := repository.Update("xpto", campaignExpected)
+	err := repository.Update("xpto", &campaignExpected)
 
 	assert.NotNil(err)
 }

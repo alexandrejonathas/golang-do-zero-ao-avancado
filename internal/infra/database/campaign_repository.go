@@ -45,7 +45,7 @@ func (c *CampaignRepository) Delete(id string) error {
 	return nil
 }
 
-func (c *CampaignRepository) Update(id string, updateCampaign campaign.Campaign) error {
+func (c *CampaignRepository) Update(id string, updateCampaign *campaign.Campaign) error {
 	indexFound := -1
 
 	for index, cp := range c.Campaigns {
@@ -55,7 +55,7 @@ func (c *CampaignRepository) Update(id string, updateCampaign campaign.Campaign)
 	}
 
 	if indexFound >= 0 {
-		c.Campaigns[indexFound] = updateCampaign
+		c.Campaigns[indexFound] = *updateCampaign
 	} else {
 		return campaign.ErrNotFound
 	}

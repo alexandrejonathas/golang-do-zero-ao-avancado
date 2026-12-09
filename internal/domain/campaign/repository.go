@@ -5,5 +5,5 @@ type Repository interface {
 	List()([]Campaign, error)
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
-	Update(id string, campaign Campaign) error
+	Update(id string, campaign *Campaign) error
 }
