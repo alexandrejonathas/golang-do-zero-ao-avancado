@@ -28,3 +28,13 @@ func (r *RepositoryMock) FindById(id string) (*campaign.Campaign, error) {
 	cp, _ := args.Get(0).(*campaign.Campaign)
 	return cp, args.Error(1)
 }
+
+func (r *RepositoryMock) Delete(id string) error {
+	args := r.Called(id)
+	return args.Error(0)
+}
+
+func (r *RepositoryMock) Update(id string, cp campaign.Campaign) error {
+	args := r.Called(id)
+	return args.Error(0)
+}
