@@ -13,5 +13,5 @@ func (h *Handler) CreateCampaign(w http.ResponseWriter, r *http.Request) (interf
 
 	ID, err := h.CampaignService.Create(&newCampaignDto)
 
-	return map[string]string{"ID": ID}, 201, err
+	return map[string]string{"ID": ID}, http.StatusCreated, err
 }

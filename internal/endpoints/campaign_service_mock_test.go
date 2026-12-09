@@ -19,3 +19,9 @@ func (s *ServiceMock) List() ([]campaign.Campaign, error) {
 	args := s.Called()
 	return args.Get(0).([]campaign.Campaign), args.Error(1)
 }
+
+func (r *ServiceMock) FindById(id string) (*campaign.Campaign, error) {
+	args := r.Called(id)
+	cp, _:= args.Get(0).(*campaign.Campaign)
+	return cp, args.Error(1)
+}

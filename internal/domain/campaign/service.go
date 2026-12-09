@@ -1,6 +1,8 @@
 package campaign
 
 import (
+	"fmt"
+
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 )
@@ -8,6 +10,7 @@ import (
 type Service interface {
 	Create(newCampaignDto *contract.NewCampaignDto) (string, error)
 	List() ([]Campaign, error)
+	FindById(id string) (*Campaign, error)
 }
 
 type ServiceImpl struct {
@@ -42,4 +45,14 @@ func (s *ServiceImpl) List() ([]Campaign, error) {
 	}
 
 	return list, nil
+}
+
+func (s *ServiceImpl) FindById(id string) (*Campaign, error) {
+	cp, err := s.Repository.FindById(id)
+
+	if err != nil {
+		return nil, fmt.Errorf("find campaign %s: %w", id, err)
+	}
+
+	return cp, nil
 }
