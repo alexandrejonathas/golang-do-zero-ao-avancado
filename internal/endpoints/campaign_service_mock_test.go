@@ -10,7 +10,7 @@ type ServiceMock struct {
 	mock.Mock
 }
 
-func (s *ServiceMock) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
+func (s *ServiceMock) Create(newCampaignDto *contract.CampaignRequest) (string, error) {
 	args := s.Called(newCampaignDto)
 	return args.String(0), args.Error(1)
 }
@@ -31,7 +31,7 @@ func (r *ServiceMock) Delete(id string) error {
 	return args.Error(0)
 }
 
-func (s *ServiceMock) Update(id string, updateCampaignDto *contract.UpdateCampaignDto) error {
+func (s *ServiceMock) Update(id string, updateCampaignDto *contract.CampaignRequest) error {
 	args := s.Called(id, updateCampaignDto)
 	return args.Error(0)
 }

@@ -19,10 +19,10 @@ func TestCreateCampaignWithError(t *testing.T) {
 	assert := assert.New(t)
 
 	// Arrange
-	body := contract.NewCampaignDto{
+	body := contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
-		Emails: []string{"jonathas@mail.com"},
+		Emails: []string{faker.New().Person().Contact().Email},
 	}
 
 	serviceMock := new(ServiceMock)
@@ -51,14 +51,14 @@ func TestCreateCampaignWithSuccess(t *testing.T) {
 	assert := assert.New(t)
 
 	// Arrange
-	body := contract.NewCampaignDto{
+	body := contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
 		Emails: []string{"jonathas@mail.com"},
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Create", mock.MatchedBy(func(newCampaignDto *contract.NewCampaignDto) bool{
+	serviceMock.On("Create", mock.MatchedBy(func(newCampaignDto *contract.CampaignRequest) bool{
 		return newCampaignDto.Name == body.Name &&
 			newCampaignDto.Content == body.Content
 	})).Return("XPTO", nil)

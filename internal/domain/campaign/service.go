@@ -9,18 +9,18 @@ import (
 )
 
 type Service interface {
-	Create(newCampaignDto *contract.NewCampaignDto) (string, error)
+	Create(newCampaignDto *contract.CampaignRequest) (string, error)
 	List() ([]Campaign, error)
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
-	Update(id string, updateCampaignDto *contract.UpdateCampaignDto) error
+	Update(id string, updateCampaignDto *contract.CampaignRequest) error
 }
 
 type ServiceImpl struct {
 	Repository Repository
 }
 
-func (s *ServiceImpl) Create(newCampaignDto *contract.NewCampaignDto) (string, error) {
+func (s *ServiceImpl) Create(newCampaignDto *contract.CampaignRequest) (string, error) {
 	campaign, err := NewCampaign(
 		newCampaignDto.Name,
 		newCampaignDto.Content,
@@ -70,7 +70,7 @@ func (s *ServiceImpl) Delete(id string) error {
 	return nil
 }
 
-func (s *ServiceImpl) Update(id string, updateCampaignDto *contract.UpdateCampaignDto) error {
+func (s *ServiceImpl) Update(id string, updateCampaignDto *contract.CampaignRequest) error {
 	cp, err := s.Repository.FindById(id)
 	
 	if err != nil {

@@ -15,10 +15,10 @@ import (
 )
 
 var (
-	newCampaign = contract.NewCampaignDto{
+	newCampaign = contract.CampaignRequest{
 		Name: "Teste de campanha",
 		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
-		Emails: []string{"alexandrejonathas@gmail.com"},
+		Emails: []string{faker.New().Person().Contact().Email},
 	}
 )
 
@@ -50,10 +50,10 @@ func TestCreateCampaign(t *testing.T) {
 func TestCreateCampaignWithoutName(t *testing.T) {
 	assert := assert.New(t)
 
-	inavlidCampaign := contract.NewCampaignDto{
+	inavlidCampaign := contract.CampaignRequest{
 		Name: "",
-		Content: "Teste de conteudo",
-		Emails: []string{"alexandrejonathas@gmail.com"},
+		Content: faker.New().Lorem().Text(100),
+		Emails: []string{faker.New().Person().Contact().Email},
 	}
 
 	// Instancia o mock
@@ -263,7 +263,7 @@ func TestCampaignUpdate(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	err := service.Update(uuid.NewString(), &contract.UpdateCampaignDto{
+	err := service.Update(uuid.NewString(), &contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(100),
 		Emails: []string{faker.New().Internet().Email()},
@@ -307,7 +307,7 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	err := service.Update(uuid.NewString(), &contract.UpdateCampaignDto{
+	err := service.Update(uuid.NewString(), &contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(100),
 		Emails: []string{faker.New().Internet().Email()},

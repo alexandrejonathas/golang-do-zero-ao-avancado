@@ -8,10 +8,21 @@ import (
 )
 
 func (h *Handler) CreateCampaign(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
-	var newCampaignDto contract.NewCampaignDto
-	render.DecodeJSON(r.Body, &newCampaignDto)
+	var campaignRequest contract.CampaignRequest
+	render.DecodeJSON(r.Body, &campaignRequest)
 
-	ID, err := h.CampaignService.Create(&newCampaignDto)
+	ID, err := h.CampaignService.Create(&campaignRequest)
 
-	return map[string]string{"ID": ID}, http.StatusCreated, err
+	if err != nil {
+		return nil, 0, err
+	}
+
+	w.Header().Set("Location", r.RequestURI+"/"+ID)
+
+	return contract.CampaignResponse{
+		ID: ID,
+		Name: campaignRequest.Name,
+		Content: campaignRequest.Content,
+		Emails: campaignRequest.Emails,
+	}, http.StatusCreated, err
 }

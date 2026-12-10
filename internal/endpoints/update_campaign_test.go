@@ -22,7 +22,7 @@ func TestUpdateCampaignWithError(t *testing.T) {
 	expectedId := uuid.NewString()
 
 	// Arrange
-	body := contract.UpdateCampaignDto{
+	body := contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
 		Emails: []string{faker.New().Address().Faker.Internet().Email()},
@@ -56,14 +56,14 @@ func TestUpdateCampaignWithSuccess(t *testing.T) {
 	expectedId := uuid.NewString()
 
 	// Arrange
-	body := contract.NewCampaignDto{
+	body := contract.CampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
 		Emails: []string{faker.New().Address().Faker.Internet().Email()},
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.UpdateCampaignDto) bool{
+	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.CampaignRequest) bool{
 		return campaignDto.Name == body.Name &&
 			campaignDto.Content == body.Content
 	})).Return(nil)
