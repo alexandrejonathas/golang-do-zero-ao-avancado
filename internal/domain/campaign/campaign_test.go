@@ -31,6 +31,7 @@ func TestNewCampaign(t *testing.T) {
 	assert.Equal(name, cp.Name)
 	assert.Equal(content, cp.Content)
 	assert.Equal(len(emails), len(cp.Contacts))
+	assert.Equal(campaign.StatusPending, cp.Status)
 	assert.Greater(cp.CreatedAt, now)
 }
 

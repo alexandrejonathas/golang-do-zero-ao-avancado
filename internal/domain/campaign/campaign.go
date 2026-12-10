@@ -7,6 +7,13 @@ import (
 	"github.com/google/uuid"
 )
 
+type Status string
+
+const (
+	StatusPending Status = "pending"
+	StatusStarted Status = "started"
+	StatusDone Status = "done"
+)
 type Contact struct {
 	Email string `validate:"email"`
 }
@@ -16,6 +23,7 @@ type Campaign struct {
 	Name string `validate:"min=5,max=30"`
 	Content string `validate:"min=20,max=1024"`
 	Contacts []Contact `validate:"min=1,dive"`
+	Status Status `validate:"required,oneof=pending started done"`
 	CreatedAt time.Time `validate:"required"`
 }
 
@@ -32,6 +40,7 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 		Name: name,
 		Content: content,
 		Contacts: contacts,
+		Status: StatusPending,
 		CreatedAt: time.Now(),
 	}
 
