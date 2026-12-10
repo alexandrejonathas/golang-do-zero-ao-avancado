@@ -2,42 +2,41 @@ package campaign
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 )
 
 type Service interface {
-	Create(newCampaignDto *contract.CampaignRequest) (string, error)
+	Create(newCampaignDto *contract.CreateCampaignRequest) (*Campaign, error)
 	List() ([]Campaign, error)
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
-	Update(id string, updateCampaignDto *contract.CampaignRequest) error
+	Update(id string, updateCampaignDto *contract.UpdateCampaignRequest) error
 }
 
 type ServiceImpl struct {
 	Repository Repository
 }
 
-func (s *ServiceImpl) Create(campaignRequest *contract.CampaignRequest) (string, error) {
+func (s *ServiceImpl) Create(campaignRequest *contract.CreateCampaignRequest) (*Campaign, error) {
 	campaign, err := NewCampaign(
 		campaignRequest.Name,
 		campaignRequest.Content,
-		campaignRequest.Emails,
+		campaignRequest.Contacts,
 	)
 
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	err = s.Repository.Save(campaign)
 
 	if err != nil {
-		return "", errs.ErrInternal
+		return nil, errs.ErrInternal
 	}
 
-	return campaign.ID, nil
+	return campaign, nil
 }
 
 func (s *ServiceImpl) List() ([]Campaign, error) {
@@ -64,36 +63,27 @@ func (s *ServiceImpl) Delete(id string) error {
 	err := s.Repository.Delete(id)
 
 	if err != nil {
-		return fmt.Errorf("delete campaign %s: %w", id, err)
+		//return fmt.Errorf("delete campaign %s: %w", id, err)
+		return err
 	}
 
 	return nil
 }
 
-func (s *ServiceImpl) Update(id string, campaignRequest *contract.CampaignRequest) error {
+func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaignRequest) error {
 	cp, err := s.Repository.FindById(id)
-	
-	if err != nil {
-		return fmt.Errorf("find by update campaign %s: %w", id, err)
-	}
-
-	cp.Name = campaignRequest.Name
-	cp.Content = campaignRequest.Content
-
-	if len(campaignRequest.Emails) > 0 {
-		for _, email := range campaignRequest.Emails {
-			found := slices.ContainsFunc(cp.Contacts, func(c Contact) bool {
-				return c.Email == email
-			})
-			if !found {
-				cp.Contacts = append(cp.Contacts, Contact{Email: email})
-			}
-		}
-	}
-
-	err = s.Repository.Update(id, cp)
 
 	if err != nil {
+		return fmt.Errorf("find campaign %s: %w", id, err)
+	}
+
+	// Altera dados do objeto
+	if err := cp.Update(campaignRequest.Name, campaignRequest.Content, campaignRequest.Contacts); err != nil {
+		return err
+	}
+
+	// Salva as alterações no banco de dados
+	if err := s.Repository.Update(id, cp); err != nil {
 		return fmt.Errorf("update campaign %s: %w", id, err)
 	}
 

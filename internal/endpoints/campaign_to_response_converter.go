@@ -6,18 +6,11 @@ import (
 )
 
 func ToCampaignResponse(c *campaign.Campaign) contract.CampaignResponse {
-	emails := make([]string, 0, len(c.Contacts))
-
-	for _, contact := range c.Contacts {
-		emails = append(emails, contact.Email)
-	}
-
-	
 	return contract.CampaignResponse{
 		ID: c.ID,
 		Name: c.Name,
 		Content: c.Content,
-		Emails: emails,
+		Contacts: ToListContactResponse(c.Contacts),
 		Status: string(c.Status),
 	}
 }
@@ -27,6 +20,23 @@ func ToListCampaignResponse(campaigns []campaign.Campaign) []contract.CampaignRe
 
 	for _, c := range campaigns {
 		list = append(list, ToCampaignResponse(&c))
+	}
+
+	return list
+}
+
+func ToContactResponse(c *campaign.Contact) contract.ContactResponse {
+	return contract.ContactResponse{
+		ID: c.ID,
+		Email: c.Email,
+	}
+}
+
+func ToListContactResponse(contacts []campaign.Contact) []contract.ContactResponse {
+	list := make([]contract.ContactResponse, 0, len(contacts))
+
+	for _, c := range contacts {
+		list = append(list, ToContactResponse(&c))
 	}
 
 	return list

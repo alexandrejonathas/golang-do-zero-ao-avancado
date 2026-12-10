@@ -20,6 +20,8 @@ func HandlerError(endpointFunc EndpointFunc) http.HandlerFunc {
 				render.Status(r, 500)
 			} else if (errors.Is(err, campaign.ErrNotFound)) {
 				render.Status(r, 404)
+			} else if (errors.Is(err, errs.ErrForeignKeyViolated)) {
+				render.Status(r, 422)
 			} else {
 				render.Status(r, 400)
 			}
@@ -31,6 +33,9 @@ func HandlerError(endpointFunc EndpointFunc) http.HandlerFunc {
 
 		if obj != nil {
 			render.JSON(w, r, obj)
+			return
 		}
+
+		w.WriteHeader(status)
 	})
 }

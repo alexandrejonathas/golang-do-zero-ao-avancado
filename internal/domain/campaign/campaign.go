@@ -1,8 +1,11 @@
 package campaign
 
 import (
+	"errors"
+	"fmt"
 	"time"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/google/uuid"
 )
@@ -15,27 +18,27 @@ const (
 	StatusDone Status = "done"
 )
 type Contact struct {
-	ID string
-	Email string `validate:"email"`
-	CampaignID string
+	ID string `gorm:"size:50"`
+	Email string `validate:"email" gorm:"size:150"`
+	CampaignID string `gorm:"size:50"`
 }
 
 type Campaign struct {
-	ID string `validate:"required"`
-	Name string `validate:"min=5,max=30"`
-	Content string `validate:"min=20,max=1024"`
-	Contacts []Contact `validate:"min=1,dive"`
+	ID string `validate:"required" gorm:"size:50"`
+	Name string `validate:"min=5,max=30" gorm:"size:100"`
+	Content string `validate:"min=20,max=1024" gorm:"size:1024"`
+	Contacts []Contact `validate:"min=1,dive" gorm:"constraint:OnDelete:CASCADE;"`
 	Status Status `validate:"required,oneof=pending started done"`
-	CreatedAt time.Time `validate:"required"`
+	CreatedAt time.Time `validate:"required" gorm:"size:30"`
 }
 
-func NewCampaign(name string, content string, emails []string) (*Campaign, error) {
+func NewCampaign(name string, content string, contactsRequest []contract.CreateContactRequest) (*Campaign, error) {
 
-	contacts := make([]Contact, len(emails))
+	contacts := make([]Contact, len(contactsRequest))
 
-	for i, email := range emails {
+	for i, contact := range contactsRequest {
 		contacts[i].ID = uuid.NewString()
-		contacts[i].Email = email
+		contacts[i].Email = contact.Email
 	}
 
 	campaign := Campaign{
@@ -54,4 +57,57 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 	}
 
 	return &campaign, nil
+}
+
+func (c *Campaign) Update(name string, content string, inputs []contract.UpdateContactRequest) error {
+	if len(inputs) == 0 {
+		return errors.New("a campanha deve ter pelo menos um contato")
+	}
+
+	existing := make(map[string]Contact, len(c.Contacts))
+	for _, contact := range c.Contacts {
+		existing[contact.ID] = contact
+	}
+
+	seen := make(map[string]bool, len(inputs))
+	contacts := make([]Contact, 0, len(inputs))
+
+	for _, input := range inputs {
+		contact := Contact{
+			ID:         input.ID,
+			Email:      input.Email,
+			CampaignID: c.ID,
+		}
+
+		if input.ID == "" {
+			contact.ID = uuid.NewString()
+		} else {
+			if seen[input.ID] {
+				return fmt.Errorf("contato duplicado: %s", input.ID)
+			}
+			seen[input.ID] = true
+
+			if _, ok := existing[input.ID]; !ok {
+				return fmt.Errorf(
+					"contato %s não pertence à campanha",
+					input.ID,
+				)
+			}
+		}
+
+		contacts = append(contacts, contact)
+	}
+
+	// Valida uma cópia antes de alterar a campanha original.
+	updated := *c
+	updated.Name = name
+	updated.Content = content
+	updated.Contacts = contacts
+
+	if err := errs.ValidateStruct(updated); err != nil {
+		return err
+	}
+
+	*c = updated
+	return nil
 }

@@ -1,7 +1,7 @@
 GET http://localhost:3000/campaigns
 
 ###
-GET http://localhost:3000/campaigns/bf2085eb-f114-40f9-9ced-4a58f16d86cb
+GET http://localhost:3000/campaigns/502e3c73-b546-475a-80ad-d6773f1035c7
 
 ###
 POST http://localhost:3000/campaigns
@@ -9,17 +9,27 @@ POST http://localhost:3000/campaigns
 {
     "name": "Teste de campanha",
     "content": "Isso é uma campanha de teste, para validar funcionamento da API.",
-    "emails": ["jonathas@mail.com", "morgana@mail.com"]
+    "contacts": [{"email":"jonathas@mail.com"}, {"email":"morgana@mail.com"}]
 }
 
 ###
-DELETE http://localhost:3000/campaigns/2ab9b9e5-ff1d-4875-94b0-2c37181a111e
+DELETE http://localhost:3000/campaigns/ec7ab4ab-9b97-48ba-9842-c677bdb9e4a2
 
 ###
-PUT http://localhost:3000/campaigns/66a53ddd-ffec-4516-87a1-523c5cb8d9a9
+PUT http://localhost:3000/campaigns/502e3c73-b546-475a-80ad-d6773f1035c7
 
 {
-    "name": "Teste de campanha alterada",
+    "name": "Mais uma campanha alterada",
     "content": "Isso é uma campanha de teste, para validar funcionamento da API.",
-    "emails": ["jonathas@mail.com", "morgana@mail.com", "ana@mail.com"]
+     "contacts": [
+    {
+      "id": "3b0b0f6a-d5d4-4933-8ab3-90b2981be486",
+      "email": "jonathas@mail.com"
+    },
+    {
+      "id": "55e5bf6d-e313-4247-9ae7-bd38aca5f4bb",
+      "email": "morgana@mail.com"
+    },
+    {"email": "ana@mail.com"}
+  ]
 }

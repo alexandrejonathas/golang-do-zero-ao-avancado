@@ -8,7 +8,9 @@ import (
 
 func PostgresConnection() *gorm.DB {
 	dsn := "host=localhost user=postgres password=postgres dbname=db_campaigns port=5432 sslmode=disable TimeZone=America/Recife"
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+		TranslateError: true,
+	})
 
 	if err != nil {
 		panic("fail connect to database")

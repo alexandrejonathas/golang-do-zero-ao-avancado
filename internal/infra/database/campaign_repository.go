@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"gorm.io/gorm"
 )
 
@@ -17,7 +18,7 @@ func (r *CampaignRepository) Save(c *campaign.Campaign) error {
 
 func (r *CampaignRepository) List() ([]campaign.Campaign, error) {
 	campaigns := make([]campaign.Campaign, 0)
-	result := r.DB.Find(&campaigns)
+	result := r.DB.Preload("Contacts").Find(&campaigns)
 
 	if result.Error != nil {
 		return nil, result.Error
@@ -28,7 +29,9 @@ func (r *CampaignRepository) List() ([]campaign.Campaign, error) {
 
 func (r *CampaignRepository) FindById(id string) (*campaign.Campaign, error) {
 	var cp campaign.Campaign
-	err := r.DB.First(&cp, "id = ?", id).Error
+	err := r.DB.
+		Preload("Contacts").
+		First(&cp, "id = ?", id).Error
 
 	if errors.Is(err, gorm.ErrRecordNotFound){
 		return nil, campaign.ErrNotFound
@@ -42,9 +45,14 @@ func (r *CampaignRepository) FindById(id string) (*campaign.Campaign, error) {
 }
 
 func (r *CampaignRepository) Delete(id string) error {
-	result := r.DB.Delete(&campaign.Campaign{}, "id = ?", id)
+	result := r.DB.
+		Preload("Contacts").
+		Delete(&campaign.Campaign{}, "id = ?", id)
 
 	if result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrForeignKeyViolated) {
+			return errs.ErrForeignKeyViolated
+		}
 		return result.Error
 	}
 
@@ -57,7 +65,7 @@ func (r *CampaignRepository) Delete(id string) error {
 
 func (r *CampaignRepository) Update(id string, c *campaign.Campaign) error {
 	result := r.DB.
-		Model(&campaign.Campaign{}).
+		Model(&c).
 		Where("id = ?", id).
 		Updates(c)
 

@@ -15,11 +15,27 @@ import (
 )
 
 var (
-	newCampaign = contract.CampaignRequest{
+	createContacts = []contract.CreateContactRequest{
+		{Email: faker.New().Person().Contact().Email},
+	}
+	newCampaign = contract.CreateCampaignRequest{
 		Name: "Teste de campanha",
 		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
-		Emails: []string{faker.New().Person().Contact().Email},
+		Contacts: createContacts,
 	}
+
+	updateContacts = []contract.UpdateContactRequest{
+		{
+			ID: uuid.NewString(),
+			Email: faker.New().Person().Contact().Email,
+		},
+	}
+	updateCampaign = contract.UpdateCampaignRequest{
+		Name: "Teste de campanha alterada",
+		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
+		Contacts: updateContacts,
+	}
+
 )
 
 func TestCreateCampaign(t *testing.T) {
@@ -32,7 +48,7 @@ func TestCreateCampaign(t *testing.T) {
 	repositoryMock.On("Save", mock.MatchedBy(func(campaign *campaign.Campaign) bool {
 		return campaign.Name == newCampaign.Name &&
 			campaign.Content == newCampaign.Content &&
-			len(campaign.Contacts) == len(newCampaign.Emails)
+			len(campaign.Contacts) == len(newCampaign.Contacts)
 	})).Return(nil)
 
 	service := campaign.ServiceImpl{
@@ -50,10 +66,10 @@ func TestCreateCampaign(t *testing.T) {
 func TestCreateCampaignWithoutName(t *testing.T) {
 	assert := assert.New(t)
 
-	inavlidCampaign := contract.CampaignRequest{
+	inavlidCampaign := contract.CreateCampaignRequest{
 		Name: "",
 		Content: faker.New().Lorem().Text(100),
-		Emails: []string{faker.New().Person().Contact().Email},
+		Contacts: createContacts,
 	}
 
 	// Instancia o mock
@@ -83,9 +99,8 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	id, err := service.Create(&newCampaign)
+	_, err := service.Create(&newCampaign)
 
-	assert.NotNil(id)
 	assert.NotNil(err)
 	assert.True(errors.Is(errs.ErrInternal, err))
 	assert.Equal(errs.ErrInternal.Error(), err.Error())
@@ -246,11 +261,24 @@ func TestCampaignUpdate(t *testing.T) {
 	// Instancia o mock
 	repositoryMock := new(RepositoryMock)
 
+	campaignId := uuid.NewString()
+	contacts := make([]campaign.Contact, 0, len(updateContacts))
+
+	for _, c := range updateContacts {
+		contacts = append(contacts, campaign.Contact{
+			ID: c.ID,
+			Email: c.Email,
+			CampaignID: campaignId,
+		})
+	}
+
 	expectedCampaign := campaign.Campaign{
-		ID: uuid.NewString(),
+		ID: campaignId,
 		Name: faker.New().Lorem().Text(10),
 		Content: faker.New().Lorem().Text(50),
+		Contacts: contacts,
 		CreatedAt: time.Now(),
+		Status: campaign.StatusPending,
 	}	
 	
 	// Cria uma validação para retornar o valor esperado com base na validação
@@ -263,10 +291,10 @@ func TestCampaignUpdate(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	err := service.Update(uuid.NewString(), &contract.CampaignRequest{
+	err := service.Update(uuid.NewString(), &contract.UpdateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(100),
-		Emails: []string{faker.New().Internet().Email()},
+		Contacts: updateContacts,
 	})
 
 	assert.Nil(err)
@@ -307,10 +335,10 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	err := service.Update(uuid.NewString(), &contract.CampaignRequest{
+	err := service.Update(uuid.NewString(), &contract.UpdateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(100),
-		Emails: []string{faker.New().Internet().Email()},
+		Contacts: updateContacts,
 	})
 
 	assert.NotNil(err)

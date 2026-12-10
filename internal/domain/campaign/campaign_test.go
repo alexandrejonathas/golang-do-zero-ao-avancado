@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/jaswdr/faker"
 	"github.com/stretchr/testify/assert"
@@ -13,7 +14,9 @@ var (
 	fake = faker.New()
 	name = fake.Lorem().Text(30)
 	content = fake.Lorem().Text(500)
-	emails = []string{fake.Internet().Email(), fake.Internet().Email()}
+	contacts = []contract.CreateContactRequest{
+		{Email: faker.New().Person().Contact().Email},
+	}
 )
 
 func TestNewCampaign(t *testing.T) {
@@ -23,14 +26,14 @@ func TestNewCampaign(t *testing.T) {
 	now := time.Now().Add(-time.Minute)
 
 	//action
-	cp, _ := campaign.NewCampaign(name, content, emails)
+	cp, _ := campaign.NewCampaign(name, content, contacts)
 
 	// assert
 	assert.NotNil(cp.ID)
 	assert.NotEmpty(cp.ID)
 	assert.Equal(name, cp.Name)
 	assert.Equal(content, cp.Content)
-	assert.Equal(len(emails), len(cp.Contacts))
+	assert.Equal(len(contacts), len(cp.Contacts))
 	assert.Equal(campaign.StatusPending, cp.Status)
 	assert.Greater(cp.CreatedAt, now)
 }
@@ -42,7 +45,7 @@ func TestNewCampaignWithoutName(t *testing.T) {
 	errorMessage := "name is required with min 5"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, emails)
+	_, err := campaign.NewCampaign(name, content, contacts)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -54,7 +57,7 @@ func TestNewCampaignWithNameGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "name is required with max 30"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, emails)
+	_, err := campaign.NewCampaign(name, content, contacts)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -66,7 +69,7 @@ func TestNewCampaignWithoutContent(t *testing.T) {
 	errorMessage := "content is required with min 20"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, emails)
+	_, err := campaign.NewCampaign(name, content, contacts)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -78,7 +81,7 @@ func TestNewCampaignWithContentGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "content is required with max 1024"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, emails)
+	_, err := campaign.NewCampaign(name, content, contacts)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -86,11 +89,11 @@ func TestNewCampaignWithContentGreaterThanMaxLength(t *testing.T) {
 func TestNewCampaignWithoutEmails(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
-	emails := []string{}
+	contacts := []contract.CreateContactRequest{}
 	errorMessage := "contacts is required with min 1"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, emails)
+	_, err := campaign.NewCampaign(name, content, contacts)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }

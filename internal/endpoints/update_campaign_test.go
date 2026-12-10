@@ -16,16 +16,20 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
+var (
+	contacts = []contract.UpdateContactRequest{{Email: faker.New().Address().Faker.Internet().Email()}}
+)
+
 func TestUpdateCampaignWithError(t *testing.T) {
 	assert := assert.New(t)
 
 	expectedId := uuid.NewString()
 
 	// Arrange
-	body := contract.CampaignRequest{
+	body := contract.UpdateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
-		Emails: []string{faker.New().Address().Faker.Internet().Email()},
+		Contacts: contacts,
 	}
 
 	serviceMock := new(ServiceMock)
@@ -56,14 +60,14 @@ func TestUpdateCampaignWithSuccess(t *testing.T) {
 	expectedId := uuid.NewString()
 
 	// Arrange
-	body := contract.CampaignRequest{
+	body := contract.UpdateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
-		Emails: []string{faker.New().Address().Faker.Internet().Email()},
+		Contacts: contacts,
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.CampaignRequest) bool{
+	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.UpdateCampaignRequest) bool{
 		return campaignDto.Name == body.Name &&
 			campaignDto.Content == body.Content
 	})).Return(nil)

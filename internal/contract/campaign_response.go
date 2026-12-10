@@ -4,6 +4,6 @@ type CampaignResponse struct {
 	ID string `json:"id"`
 	Name string `json:"name"`
 	Content string `json:"content"`
-	Emails []string `json:"emails"`
+	Contacts []ContactResponse `json:"contacts"`
 	Status string `json:"status"`
 }

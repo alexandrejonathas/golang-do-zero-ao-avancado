@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
+	"github.com/google/uuid"
 	"github.com/jaswdr/faker"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -19,10 +21,10 @@ func TestCreateCampaignWithError(t *testing.T) {
 	assert := assert.New(t)
 
 	// Arrange
-	body := contract.CampaignRequest{
+	body := contract.CreateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
-		Emails: []string{faker.New().Person().Contact().Email},
+		Contacts: []contract.CreateContactRequest{{Email: faker.New().Person().Contact().Email}},
 	}
 
 	serviceMock := new(ServiceMock)
@@ -50,18 +52,28 @@ func TestCreateCampaignWithError(t *testing.T) {
 func TestCreateCampaignWithSuccess(t *testing.T) {
 	assert := assert.New(t)
 
+	expectedContact := contract.CreateContactRequest{Email: faker.New().Person().Contact().Email}
 	// Arrange
-	body := contract.CampaignRequest{
+	body := contract.CreateCampaignRequest{
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(50),
-		Emails: []string{"jonathas@mail.com"},
+		Contacts: []contract.CreateContactRequest{expectedContact},
+	}
+
+	expectedId := uuid.NewString()
+
+	expectedCampaign := campaign.Campaign{
+		ID: expectedId,
+		Name: body.Name,
+		Content: body.Content,
+		Contacts: []campaign.Contact{{ID: uuid.NewString(), Email: expectedContact.Email, CampaignID: expectedId}},
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Create", mock.MatchedBy(func(newCampaignDto *contract.CampaignRequest) bool{
+	serviceMock.On("Create", mock.MatchedBy(func(newCampaignDto *contract.CreateCampaignRequest) bool{
 		return newCampaignDto.Name == body.Name &&
 			newCampaignDto.Content == body.Content
-	})).Return("XPTO", nil)
+	})).Return(&expectedCampaign, nil)
 
 	handler := endpoints.Handler{
 		CampaignService: serviceMock,

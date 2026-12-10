@@ -91,6 +91,11 @@ func TestCampaignRepositoryList(t * testing.T) {
 
 	mock.ExpectQuery(`SELECT \* FROM "campaigns"`).
 		WillReturnRows(rows)
+	mock.ExpectQuery(`SELECT \* FROM "contacts" WHERE "contacts"\."campaign_id" IN \(\$1,\$2\)`).
+		WithArgs("id-1", "id-2").
+		WillReturnRows(sqlmock.NewRows([]string{"id", "email", "campaign_id"}).
+			AddRow("contact-1", "ana@example.com", "id-1").
+			AddRow("contact-2", "bia@example.com", "id-2"))
 
 	campaigns, err := repository.List()
 
@@ -99,6 +104,10 @@ func TestCampaignRepositoryList(t * testing.T) {
 	assert.Equal(t, "id-1", campaigns[0].ID)
 	assert.Equal(t, "Campanha 1", campaigns[0].Name)
 	assert.Equal(t, campaign.StatusStarted, campaigns[1].Status)
+	require.Len(t, campaigns[0].Contacts, 1)
+	assert.Equal(t, "ana@example.com", campaigns[0].Contacts[0].Email)
+	require.Len(t, campaigns[1].Contacts, 1)
+	assert.Equal(t, "bia@example.com", campaigns[1].Contacts[0].Email)
 }
 
 func TestCampaignRepositoryListReturnsDatabaseError(t *testing.T) {
@@ -150,6 +159,10 @@ func TestCampaignRepositoryFindById(t * testing.T) {
 	mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE id = \$1`).
 		WithArgs(id, 1).
 		WillReturnRows(rows)
+	mock.ExpectQuery(`SELECT \* FROM "contacts" WHERE "contacts"\."campaign_id" = \$1`).
+		WithArgs(id).
+		WillReturnRows(sqlmock.NewRows([]string{"id", "email", "campaign_id"}).
+			AddRow("contact-1", "ana@example.com", id))
 
 	result, err := repository.FindById(id)
 
@@ -158,6 +171,8 @@ func TestCampaignRepositoryFindById(t * testing.T) {
 	assert.Equal(t, id, result.ID)
 	assert.Equal(t, "Campanha de teste", result.Name)
 	assert.Equal(t, campaign.StatusPending, result.Status)
+	require.Len(t, result.Contacts, 1)
+	assert.Equal(t, "ana@example.com", result.Contacts[0].Email)
 }
 
 func TestCampaignRepositoryFindByIdReturnNotFound(t * testing.T) {

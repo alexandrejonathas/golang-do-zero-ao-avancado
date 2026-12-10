@@ -11,7 +11,7 @@ import (
 func (h *Handler) UpdateCampaign(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
 	id := chi.URLParam(r, "id")
 
-	var campaignDto contract.CampaignRequest
+	var campaignDto contract.UpdateCampaignRequest
 	render.DecodeJSON(r.Body, &campaignDto)
 
 	err := h.CampaignService.Update(id, &campaignDto)
