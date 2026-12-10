@@ -12,8 +12,7 @@ type CampaignRepository struct {
 }
 
 func (r *CampaignRepository) Save(c *campaign.Campaign) error {
-	r.DB.Create(c)
-	return nil
+	return r.DB.Create(c).Error
 }
 
 func (r *CampaignRepository) List() ([]campaign.Campaign, error) {

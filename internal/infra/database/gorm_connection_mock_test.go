@@ -18,8 +18,10 @@ func NewRepositoryMock(t *testing.T) (*database.CampaignRepository, sqlmock.Sqlm
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
-		assert.NoError(t, mock.ExpectationsWereMet())
+		mock.ExpectClose()
+
 		assert.NoError(t, sqlDB.Close())
+		assert.NoError(t, mock.ExpectationsWereMet())
 	})
 
 	db, err := gorm.Open(

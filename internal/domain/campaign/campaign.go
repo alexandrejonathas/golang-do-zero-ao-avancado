@@ -15,7 +15,9 @@ const (
 	StatusDone Status = "done"
 )
 type Contact struct {
+	ID string
 	Email string `validate:"email"`
+	CampaignID string
 }
 
 type Campaign struct {
@@ -32,6 +34,7 @@ func NewCampaign(name string, content string, emails []string) (*Campaign, error
 	contacts := make([]Contact, len(emails))
 
 	for i, email := range emails {
+		contacts[i].ID = uuid.NewString()
 		contacts[i].Email = email
 	}
 

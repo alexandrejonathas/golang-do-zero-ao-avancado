@@ -17,8 +17,12 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
+	db := database.PostgresConnection()
+	
 	campaignService := campaign.ServiceImpl{
-		Repository: &database.CampaignRepository{},
+		Repository: &database.CampaignRepository{
+			DB: db,
+		},
 	}
 
 	handler := endpoints.Handler{

@@ -1,255 +1,314 @@
 package database_test
 
 import (
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
-	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/infra/database"
 	"github.com/google/uuid"
-	"github.com/jaswdr/faker"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCampaignRepositorySave(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
-	err := repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	c := &campaign.Campaign{
+		ID:        "campaign-123",
+		Name:      "Campanha de teste",
+		Content:   "Conteúdo da campanha de teste",
+		Status:    campaign.StatusPending,
+		CreatedAt: createdAt,
+	}
 
-	assert.Nil(err)
+	mock.ExpectBegin()
+
+	mock.ExpectExec(`INSERT INTO "campaigns"`).
+		WithArgs(
+			c.ID,
+			c.Name,
+			c.Content,
+			string(c.Status),
+			c.CreatedAt,
+		).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+
+	mock.ExpectCommit()
+
+	err := repository.Save(c)
+
+	require.NoError(t, err)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestCampaignRepositorySaveReturnsDatabaseError(t *testing.T) {
+	repository, mock := NewRepositoryMock(t)
+	
+	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+
+	c := &campaign.Campaign{
+		ID:        "campaign-123",
+		Name:      "Campanha de teste",
+		Content:   "Conteúdo da campanha de teste",
+		Status:    campaign.StatusPending,
+		CreatedAt: createdAt,
+	}
+	databaseErr := errors.New("erro inesperado no banco")
+
+	mock.ExpectBegin()
+
+	mock.ExpectExec(`INSERT INTO "campaigns"`).
+		WithArgs(
+			c.ID,
+			c.Name,
+			c.Content,
+			string(c.Status),
+			c.CreatedAt,
+		).
+		WillReturnError(databaseErr)
+
+	mock.ExpectRollback()
+
+	err := repository.Save(c)
+
+	require.ErrorIs(t, err, databaseErr)
 }
 
 func TestCampaignRepositoryList(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
+	rows := sqlmock.NewRows([]string{
+		"id", "name", "content", "status", "created_at",
+	}).
+	AddRow("id-1", "Campanha 1", "Conteúdo 1", "pending", createdAt).
+	AddRow("id-2", "Campanha 2", "Conteúdo 2", "started", createdAt)
+
+	mock.ExpectQuery(`SELECT \* FROM "campaigns"`).
+		WillReturnRows(rows)
+
+	campaigns, err := repository.List()
+
+	require.NoError(t, err)
+	require.Len(t, campaigns, 2)
+	assert.Equal(t, "id-1", campaigns[0].ID)
+	assert.Equal(t, "Campanha 1", campaigns[0].Name)
+	assert.Equal(t, campaign.StatusStarted, campaigns[1].Status)
+}
+
+func TestCampaignRepositoryListReturnsDatabaseError(t *testing.T) {
+	repository, mock := NewRepositoryMock(t)
+
+	databaseErr := errors.New("erro inesperado no banco")
+
+	mock.ExpectQuery(`SELECT \* FROM "campaigns"`).
+		WillReturnError(databaseErr)
+
+	campaigns, err := repository.List()
+
+	require.ErrorIs(t, err, databaseErr)
+	assert.Nil(t, campaigns)
+}
+
+func TestCampaignRepositoryListEmpty(t *testing.T) {
+	repository, mock := NewRepositoryMock(t)
+
+	rows := sqlmock.NewRows([]string{
+		"id", "name", "content", "status", "created_at",
 	})
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	mock.ExpectQuery(`SELECT \* FROM "campaigns"`).
+		WillReturnRows(rows)
 
-	list, _ := repository.List()
+	campaigns, err := repository.List()
 
-	assert.Equal(2, len(list))
+	require.NoError(t, err)
+	assert.Empty(t, campaigns)
 }
 
 func TestCampaignRepositoryFindById(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	id := "campaign-123"
+	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	}
+	rows := sqlmock.NewRows([]string{
+		"id", "name", "content", "status", "created_at",
+	}).AddRow(
+		id,
+		"Campanha de teste",
+		"Conteúdo da campanha",
+		"pending",
+		createdAt,
+	)
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id, 1).
+		WillReturnRows(rows)
 
-	repository.Save(&campaignExpected)
+	result, err := repository.FindById(id)
 
-	cp, _ := repository.FindById(campaignExpected.ID)
-
-	assert.Equal(campaignExpected.ID, cp.ID)
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	assert.Equal(t, id, result.ID)
+	assert.Equal(t, "Campanha de teste", result.Name)
+	assert.Equal(t, campaign.StatusPending, result.Status)
 }
 
 func TestCampaignRepositoryFindByIdReturnNotFound(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	id := "campaign-inexistente"
 
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	}
-
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
+	rows := sqlmock.NewRows([]string{
+		"id", "name", "content", "status", "created_at",
 	})
 
-	repository.Save(&campaignExpected)
+	mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id, 1).
+		WillReturnRows(rows)
 
-	_, err := repository.FindById("xpto")
+	result, err := repository.FindById(id)
 
-	assert.NotNil(err)
+	require.ErrorIs(t, err, campaign.ErrNotFound)
+	assert.Nil(t, result)
+}
+
+func TestCampaignRepositoryFindByIdReturnsDatabaseError(t *testing.T) {
+	repository, mock := NewRepositoryMock(t)
+
+	id := "campaign-123"
+	databaseErr := errors.New("erro inesperado no banco")
+
+	mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id, 1).
+		WillReturnError(databaseErr)
+
+	result, err := repository.FindById(id)
+
+	require.ErrorIs(t, err, databaseErr)
+	assert.Nil(t, result)
 }
 
 func TestCampaignRepositoryDelete(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	id := uuid.NewString()
 
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	}
+	mock.ExpectBegin()
+	mock.ExpectExec(`DELETE FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
-
-	repository.Save(&campaignExpected)
-
-	err := repository.Delete(campaignExpected.ID)
-
-	assert.Nil(err)
+	err := repository.Delete(id)
+	require.NoError(t, err)
 }
 
 func TestCampaignRepositoryDeleteReturnNotFound(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
+	id := uuid.NewString()
 
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	}
+	mock.ExpectBegin()
+	mock.ExpectExec(`DELETE FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id).
+		WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectCommit()
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	err := repository.Delete(id)
+	require.ErrorIs(t, err, campaign.ErrNotFound)
+}
 
-	repository.Save(&campaignExpected)
+func TestCampaignRepositoryDeleteReturnDatabaseError(t * testing.T) {
+	repository, mock := NewRepositoryMock(t)
 
-	err := repository.Delete("xpto")
+	id := uuid.NewString()
+	databaseErr := errors.New("erro inesperado no banco")
 
-	assert.NotNil(err)
+	mock.ExpectBegin()
+	
+	mock.ExpectExec(`DELETE FROM "campaigns" WHERE id = \$1`).
+		WithArgs(id).
+		WillReturnError(databaseErr)
+	
+		mock.ExpectRollback()
+
+	err := repository.Delete(id)
+	require.ErrorIs(t, err, databaseErr)
 }
 
 func TestCampaignRepositoryUpdate(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
-
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
+	id := "campaign-123"
+	changes := &campaign.Campaign{
+		Name:    "Nome atualizado",
+		Content: "Conteúdo atualizado",
 	}
 
-	repository.Save(&campaignExpected)
+	mock.ExpectBegin()
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	mock.ExpectExec(`UPDATE "campaigns" SET`).
+		WithArgs(changes.Name, changes.Content, id).
+		WillReturnResult(sqlmock.NewResult(0, 1))
 
-	campaignExpected.Name = "Nome atualizado"
-	campaignExpected.Content = "Conteudo atualizado"
+	mock.ExpectCommit()
 
-	err := repository.Update(campaignExpected.ID, &campaignExpected)
+	err := repository.Update(id, changes)
 
-	assert.Nil(err)
+	require.NoError(t, err)
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func TestCampaignRepositoryUpdateReturnNotFound(t * testing.T) {
-	assert := assert.New(t)
+	repository, mock := NewRepositoryMock(t)
 
-	repository := database.CampaignRepository{}
-
-	campaignExpected := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-
+	id := "campaign-inexistente"
+	changes := &campaign.Campaign{
+		Name:    "Nome atualizado",
+		Content: "Conteúdo atualizado",
 	}
-	repository.Save(&campaignExpected)
 
-	repository.Save(&campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: []campaign.Contact{
-			{Email: faker.New().Internet().Email()},
-		},
-		CreatedAt: time.Now(),
-	})
+	mock.ExpectBegin()
 
-	err := repository.Update("xpto", &campaignExpected)
+	mock.ExpectExec(`UPDATE "campaigns" SET`).
+		WithArgs(changes.Name, changes.Content, id).
+		WillReturnResult(sqlmock.NewResult(0, 0))
 
-	assert.NotNil(err)
+	mock.ExpectCommit()
+
+	err := repository.Update(id, changes)
+
+	require.ErrorIs(t, err, campaign.ErrNotFound)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestCampaignRepositoryUpdateReturnsDatabaseError(t * testing.T) {
+	repository, mock := NewRepositoryMock(t)
+
+	id := uuid.NewString()
+	databaseErr := errors.New("erro inesperado no banco")
+	
+	changes := &campaign.Campaign{
+		Name:    "Nome atualizado",
+		Content: "Conteúdo atualizado",
+	}
+
+	mock.ExpectBegin()
+
+	mock.ExpectExec(`UPDATE "campaigns" SET`).
+		WithArgs(changes.Name, changes.Content, id).
+		WillReturnError(databaseErr)
+
+	mock.ExpectRollback()
+
+	err := repository.Update(id, changes)
+
+	require.ErrorIs(t, err, databaseErr)
 }
