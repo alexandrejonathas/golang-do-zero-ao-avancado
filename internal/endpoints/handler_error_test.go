@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/stretchr/testify/assert"
@@ -47,6 +48,23 @@ func TestHandlerErrorReturnsValidationError(t *testing.T) {
 
 	assert.Equal(http.StatusBadRequest, res.Code)
 	assert.Contains(res.Body.String(), message)
+}
+
+func TestHandlerErrorReturnsNotFundError(t *testing.T) {
+	assert := assert.New(t)
+
+	endpoint := func(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
+		return nil, 0, campaign.ErrNotFound
+	}
+
+	handlerFunc := endpoints.HandlerError(endpoint)
+
+	req, _ := http.NewRequest("GET", "/", nil)
+	res := httptest.NewRecorder()
+
+	handlerFunc.ServeHTTP(res, req)
+
+	assert.Equal(http.StatusNotFound, res.Code)
 }
 
 func TestHandlerErrorNoReturnsError(t *testing.T) {
