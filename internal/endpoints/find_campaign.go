@@ -6,7 +6,7 @@ import (
 	"github.com/go-chi/chi"
 )
 
-func (h *Handler) FindById(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
+func (h *Handler) FindCampaignById(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
 	id := chi.URLParam(r, "id")
 	
 	cp, err := h.CampaignService.FindById(id)

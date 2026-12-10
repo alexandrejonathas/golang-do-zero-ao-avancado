@@ -26,8 +26,10 @@ func main() {
 	}
 
 	r.Get("/campaigns", endpoints.HandlerError(handler.ListCampaign))
-	r.Get("/campaigns/{id}", endpoints.HandlerError(handler.FindById))
+	r.Get("/campaigns/{id}", endpoints.HandlerError(handler.FindCampaignById))
 	r.Post("/campaigns", endpoints.HandlerError(handler.CreateCampaign))
+	r.Delete("/campaigns/{id}", endpoints.HandlerError(handler.DeleteCampaign))
+	r.Put("/campaigns/{id}", endpoints.HandlerError(handler.UpdateCampaign))
 
 
 	http.ListenAndServe(":3000", r)

@@ -43,7 +43,7 @@ func TestFindCampaignReturnsCampaignById(t *testing.T) {
 		CampaignService: serviceMock,
 	}
 
-	cp, status, _ := handler.FindById(res, req)
+	cp, status, _ := handler.FindCampaignById(res, req)
 
 	assert.Equal(http.StatusOK, status)
 	assert.NotNil(cp)
@@ -74,7 +74,7 @@ func TestFindCampaignReturnsErrorInCampaignById(t *testing.T) {
 		CampaignService: serviceMock,
 	}
 
-	cp, _, err := handler.FindById(res, req)
+	cp, _, err := handler.FindCampaignById(res, req)
 
 	assert.ErrorIs(expectedError, err)
 	assert.Nil(cp)

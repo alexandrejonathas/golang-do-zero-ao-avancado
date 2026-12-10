@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/go-chi/render"
 )
@@ -17,6 +18,8 @@ func HandlerError(endpointFunc EndpointFunc) http.HandlerFunc {
 		if err != nil {
 			if errors.Is(err, errs.ErrInternal) {
 				render.Status(r, 500)
+			} else if (errors.Is(err, campaign.ErrNotFound)) {
+				render.Status(r, 404)
 			} else {
 				render.Status(r, 400)
 			}
