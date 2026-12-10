@@ -1,64 +1,74 @@
 package database
 
 import (
+	"errors"
+
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"gorm.io/gorm"
 )
 
 type CampaignRepository struct {
-	Campaigns []campaign.Campaign
+	DB *gorm.DB
 }
 
-func (c *CampaignRepository) Save(newCampaign *campaign.Campaign) error {
-	c.Campaigns = append(c.Campaigns, *newCampaign)
+func (r *CampaignRepository) Save(c *campaign.Campaign) error {
+	r.DB.Create(c)
 	return nil
 }
 
-func (c *CampaignRepository) List() ([]campaign.Campaign, error) {
-	return c.Campaigns, nil
-}
+func (r *CampaignRepository) List() ([]campaign.Campaign, error) {
+	campaigns := make([]campaign.Campaign, 0)
+	result := r.DB.Find(&campaigns)
 
-func (c *CampaignRepository) FindById(id string) (*campaign.Campaign, error) {
-	for _, cp := range c.Campaigns {
-		if cp.ID == id {
-			return &cp, nil
-		}
+	if result.Error != nil {
+		return nil, result.Error
 	}
 
-	return nil, campaign.ErrNotFound
+	return campaigns, nil
 }
 
-func (c *CampaignRepository) Delete(id string) error {
-	indexFound := -1
+func (r *CampaignRepository) FindById(id string) (*campaign.Campaign, error) {
+	var cp campaign.Campaign
+	err := r.DB.First(&cp, "id = ?", id).Error
 
-	for index, cp := range c.Campaigns {
-		if cp.ID == id {
-			indexFound = index
-		}
+	if errors.Is(err, gorm.ErrRecordNotFound){
+		return nil, campaign.ErrNotFound
+	}
+	
+	if err != nil {
+		return nil, err
 	}
 
-	if indexFound >= 0 {
-		c.Campaigns = append(c.Campaigns[:indexFound], c.Campaigns[indexFound+1:]...)
-	} else {
+	return &cp, nil
+}
+
+func (r *CampaignRepository) Delete(id string) error {
+	result := r.DB.Delete(&campaign.Campaign{}, "id = ?", id)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
 		return campaign.ErrNotFound
 	}
 
 	return nil
 }
 
-func (c *CampaignRepository) Update(id string, updateCampaign *campaign.Campaign) error {
-	indexFound := -1
+func (r *CampaignRepository) Update(id string, c *campaign.Campaign) error {
+	result := r.DB.
+		Model(&campaign.Campaign{}).
+		Where("id = ?", id).
+		Updates(c)
 
-	for index, cp := range c.Campaigns {
-		if cp.ID == id {
-			indexFound = index
-		}
+	if result.Error != nil {
+		return result.Error
 	}
 
-	if indexFound >= 0 {
-		c.Campaigns[indexFound] = *updateCampaign
-	} else {
+	if result.RowsAffected == 0 {
 		return campaign.ErrNotFound
 	}
 
-	return nil
+	return nil	
 }

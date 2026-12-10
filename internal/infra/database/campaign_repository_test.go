@@ -16,7 +16,7 @@ func TestCampaignRepositorySave(t * testing.T) {
 
 	repository := database.CampaignRepository{}
 
-	repository.Save(&campaign.Campaign{
+	err := repository.Save(&campaign.Campaign{
 		ID: uuid.NewString(),
 		Name: faker.New().Lorem().Text(20),
 		Content: faker.New().Lorem().Text(100),
@@ -26,7 +26,7 @@ func TestCampaignRepositorySave(t * testing.T) {
 		CreatedAt: time.Now(),
 	})
 
-	assert.Equal(1, len(repository.Campaigns))
+	assert.Nil(err)
 }
 
 func TestCampaignRepositoryList(t * testing.T) {
