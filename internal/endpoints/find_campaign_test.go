@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
 	"github.com/go-chi/chi"
@@ -47,7 +48,7 @@ func TestFindCampaignReturnsCampaignById(t *testing.T) {
 
 	assert.Equal(http.StatusOK, status)
 	assert.NotNil(cp)
-	assert.Equal(expectedId, cp.(*campaign.Campaign).ID)
+	assert.Equal(expectedId, cp.(contract.CampaignResponse).ID)
 
 	serviceMock.AssertExpectations(t)
 }

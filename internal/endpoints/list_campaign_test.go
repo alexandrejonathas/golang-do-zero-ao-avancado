@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
 	"github.com/google/uuid"
@@ -49,7 +50,7 @@ func TestListCampaignReturnsSuccess(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(200, status)
 	assert.NotNil(list)
-	assert.Equal(len(expectedList), len(list.([]campaign.Campaign)))
+	assert.Equal(len(expectedList), len(list.([]contract.CampaignResponse)))
 
 	serviceMock.AssertExpectations(t)
 }

@@ -11,5 +11,9 @@ func (h *Handler) FindCampaignById(w http.ResponseWriter, r *http.Request) (inte
 	
 	cp, err := h.CampaignService.FindById(id)
 
-	return cp, http.StatusOK, err
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return ToCampaignResponse(cp), http.StatusOK, nil
 }

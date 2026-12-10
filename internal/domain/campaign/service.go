@@ -20,11 +20,11 @@ type ServiceImpl struct {
 	Repository Repository
 }
 
-func (s *ServiceImpl) Create(newCampaignDto *contract.CampaignRequest) (string, error) {
+func (s *ServiceImpl) Create(campaignRequest *contract.CampaignRequest) (string, error) {
 	campaign, err := NewCampaign(
-		newCampaignDto.Name,
-		newCampaignDto.Content,
-		newCampaignDto.Emails,
+		campaignRequest.Name,
+		campaignRequest.Content,
+		campaignRequest.Emails,
 	)
 
 	if err != nil {
@@ -70,18 +70,18 @@ func (s *ServiceImpl) Delete(id string) error {
 	return nil
 }
 
-func (s *ServiceImpl) Update(id string, updateCampaignDto *contract.CampaignRequest) error {
+func (s *ServiceImpl) Update(id string, campaignRequest *contract.CampaignRequest) error {
 	cp, err := s.Repository.FindById(id)
 	
 	if err != nil {
 		return fmt.Errorf("find by update campaign %s: %w", id, err)
 	}
 
-	cp.Name = updateCampaignDto.Name
-	cp.Content = updateCampaignDto.Content
+	cp.Name = campaignRequest.Name
+	cp.Content = campaignRequest.Content
 
-	if len(updateCampaignDto.Emails) > 0 {
-		for _, email := range updateCampaignDto.Emails {
+	if len(campaignRequest.Emails) > 0 {
+		for _, email := range campaignRequest.Emails {
 			found := slices.ContainsFunc(cp.Contacts, func(c Contact) bool {
 				return c.Email == email
 			})

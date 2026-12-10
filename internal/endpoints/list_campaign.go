@@ -7,5 +7,9 @@ import (
 func (h *Handler) ListCampaign(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
 	list, err := h.CampaignService.List()
 	
-	return list, http.StatusOK, err
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return ToListCampaignResponse(list), http.StatusOK, nil
 }
