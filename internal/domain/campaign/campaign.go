@@ -16,6 +16,7 @@ const (
 	StatusPending Status = "pending"
 	StatusStarted Status = "started"
 	StatusDone Status = "done"
+	StatusCanceled = "canceled"
 )
 type Contact struct {
 	ID string `gorm:"size:50"`
@@ -110,4 +111,29 @@ func (c *Campaign) Update(name string, content string, inputs []contract.UpdateC
 
 	*c = updated
 	return nil
+}
+
+func (c *Campaign) Start() error {
+	if c.Status == StatusPending {
+		c.Status = StatusStarted
+		return nil
+	}
+	
+	return ErrInvalidStatus
+}
+
+func (c *Campaign) Cancel() error {
+	if c.Status == StatusPending || c.Status == StatusStarted {
+		c.Status = StatusCanceled
+		return nil
+	}
+	return ErrInvalidStatus
+}
+
+func (c *Campaign) Done() error {
+	if c.Status == StatusStarted {
+		c.Status = StatusDone
+		return nil
+	}
+	return ErrInvalidStatus
 }
