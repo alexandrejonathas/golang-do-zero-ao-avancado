@@ -61,7 +61,7 @@ func NewCampaign(name string, content string, contactsRequest []contract.CreateC
 
 func (c *Campaign) Update(name string, content string, inputs []contract.UpdateContactRequest) error {
 	if len(inputs) == 0 {
-		return errors.New("a campanha deve ter pelo menos um contato")
+		return errors.New("the campaign must have at least one contact")
 	}
 
 	existing := make(map[string]Contact, len(c.Contacts))
@@ -83,13 +83,13 @@ func (c *Campaign) Update(name string, content string, inputs []contract.UpdateC
 			contact.ID = uuid.NewString()
 		} else {
 			if seen[input.ID] {
-				return fmt.Errorf("contato duplicado: %s", input.ID)
+				return fmt.Errorf("duplicate contact: %s", input.ID)
 			}
 			seen[input.ID] = true
 
 			if _, ok := existing[input.ID]; !ok {
 				return fmt.Errorf(
-					"contato %s não pertence à campanha",
+					"contact %s does not belong to the campaign",
 					input.ID,
 				)
 			}
