@@ -1,0 +1,41 @@
+services:
+
+  mysql-dev:
+    image: mysql:latest
+    container_name: mysql-dev
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+    volumes:
+      - ./docker_data/mysql:/var/lib/mysql
+    ports:
+      - 3306:3306
+
+  keycloak-dev:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak-dev
+    restart: always
+    environment:
+      - KC_HOSTNAME=localhost
+      - KC_HOSTNAME_PORT=7080
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_DB=mysql
+      - KC_DB_URL=jdbc:mysql://mysql-dev:3306/keycloak?createDatabaseIfNotExist=true&characterEncoding=UTF-8&rewriteBatchedStatements=true&enabledTLSProtocols=TLSv1,TLSv1.1,TLSv1.2
+      - KC_DB_USERNAME=root
+      - KC_DB_PASSWORD=root
+      - KC_HEALTH_ENABLED=true
+      - KC_LOG_LEVEL=info
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:7080/health/ready" ]
+      interval: 15s
+      timeout: 2s
+      retries: 15
+    command:
+      [ "start-dev", "--http-port=7080", "--https-port=7443", "--import-realm" ]
+    volumes:
+      - ./docker_data/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+    ports:
+      - 7080:7080
+      - 7443:7443
+    depends_on:
+      - mysql-dev
