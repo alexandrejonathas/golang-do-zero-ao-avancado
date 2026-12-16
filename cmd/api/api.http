@@ -52,4 +52,4 @@ client_id=campaign_app&client_secret={{token}}&grant_type=client_credentials
 POST {{keycloakUrl}}/realms/campaign_provider/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=campaign_users&username={{{{username}}}}&password={{password}}&grant_type=password
+client_id=campaign_users&username={{username}}&password={{password}}&grant_type=password
