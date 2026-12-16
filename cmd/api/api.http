@@ -63,3 +63,6 @@ Authorization: Bearer {{token}}
 PUT {{appUrl}}/campaigns/6e199b34-928d-49ac-a960-ff0f329a4680/cancel
 Authorization: Bearer {{token}}
 
+###
+GET {{appUrl}}/ping
+

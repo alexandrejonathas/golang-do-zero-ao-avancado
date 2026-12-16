@@ -16,7 +16,6 @@ func main() {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(endpoints.Auth)
 
 	db := database.PostgresConnection()
 	
@@ -30,13 +29,22 @@ func main() {
 		CampaignService: &campaignService,
 	}
 
-	r.Get("/campaigns", endpoints.HandlerError(handler.ListCampaign))
-	r.Get("/campaigns/{id}", endpoints.HandlerError(handler.FindCampaignById))
-	r.Post("/campaigns", endpoints.HandlerError(handler.CreateCampaign))
-	r.Delete("/campaigns/{id}", endpoints.HandlerError(handler.DeleteCampaign))
-	r.Put("/campaigns/{id}", endpoints.HandlerError(handler.UpdateCampaign))
-	r.Put("/campaigns/{id}/start", endpoints.HandlerError(handler.StartCampaign))
-	r.Put("/campaigns/{id}/cancel", endpoints.HandlerError(handler.CancelCampaign))
+	r.Get("/ping", func(w http.ResponseWriter, r *http.Request){
+		w.Write([]byte("pong"))
+	})
+
+	r.Route("/campaigns", func(r chi.Router){
+		r.Use(endpoints.Auth)
+
+		r.Get("/", endpoints.HandlerError(handler.ListCampaign))
+		r.Get("/{id}", endpoints.HandlerError(handler.FindCampaignById))
+		r.Post("/", endpoints.HandlerError(handler.CreateCampaign))
+		r.Delete("/{id}", endpoints.HandlerError(handler.DeleteCampaign))
+		r.Put("/{id}", endpoints.HandlerError(handler.UpdateCampaign))
+		r.Put("/{id}/start", endpoints.HandlerError(handler.StartCampaign))
+		r.Put("/{id}/cancel", endpoints.HandlerError(handler.CancelCampaign))
+	})
+
 
 
 	http.ListenAndServe(":3000", r)
