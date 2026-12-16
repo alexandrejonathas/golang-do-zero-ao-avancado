@@ -34,6 +34,8 @@ func main() {
 	r.Post("/campaigns", endpoints.HandlerError(handler.CreateCampaign))
 	r.Delete("/campaigns/{id}", endpoints.HandlerError(handler.DeleteCampaign))
 	r.Put("/campaigns/{id}", endpoints.HandlerError(handler.UpdateCampaign))
+	r.Put("/campaigns/{id}/start", endpoints.HandlerError(handler.StartCampaign))
+	r.Put("/campaigns/{id}/cancel", endpoints.HandlerError(handler.CancelCampaign))
 
 
 	http.ListenAndServe(":3000", r)

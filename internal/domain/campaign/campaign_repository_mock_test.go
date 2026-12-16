@@ -20,7 +20,6 @@ func (r *RepositoryMock) List() ([]campaign.Campaign, error) {
 	args := r.Called()
 	campaigns, _ := args.Get(0).([]campaign.Campaign)
 	return campaigns, args.Error(1)
-	 
 }
 
 func (r *RepositoryMock) FindById(id string) (*campaign.Campaign, error) {

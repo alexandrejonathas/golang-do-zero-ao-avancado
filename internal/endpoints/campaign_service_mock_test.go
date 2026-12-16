@@ -36,3 +36,13 @@ func (s *ServiceMock) Update(id string, updateCampaignDto *contract.UpdateCampai
 	args := s.Called(id, updateCampaignDto)
 	return args.Error(0)
 }
+
+func (s *ServiceMock) Start(id string) error {
+	args := s.Called(id)
+	return args.Error(0)
+}
+
+func (s *ServiceMock) Cancel(id string) error {
+	args := s.Called(id)
+	return args.Error(0)
+}

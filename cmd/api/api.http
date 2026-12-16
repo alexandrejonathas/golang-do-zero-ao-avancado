@@ -33,3 +33,9 @@ PUT http://localhost:3000/campaigns/502e3c73-b546-475a-80ad-d6773f1035c7
     {"email": "ana@mail.com"}
   ]
 }
+
+###
+PUT http://localhost:3000/campaigns/6e199b34-928d-49ac-a960-ff0f329a4680/start
+
+###
+PUT http://localhost:3000/campaigns/6e199b34-928d-49ac-a960-ff0f329a4680/cancel

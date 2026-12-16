@@ -13,6 +13,8 @@ type Service interface {
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
 	Update(id string, updateCampaignDto *contract.UpdateCampaignRequest) error
+	Start(id string) error
+	Cancel(id string) error
 }
 
 type ServiceImpl struct {
@@ -74,7 +76,7 @@ func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaign
 	cp, err := s.Repository.FindById(id)
 
 	if err != nil {
-		return fmt.Errorf("find campaign %s: %w", id, err)
+		return err
 	}
 
 	// Altera dados do objeto
@@ -84,7 +86,47 @@ func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaign
 
 	// Salva as alterações no banco de dados
 	if err := s.Repository.Update(id, cp); err != nil {
-		return fmt.Errorf("update campaign %s: %w", id, err)
+		return err
+	}
+
+	return nil
+}
+
+func (s *ServiceImpl) Start(id string) error {
+	cp, err := s.Repository.FindById(id)
+
+	if err != nil {
+		return err
+	}
+
+	// Altera dados do objeto
+	if err := cp.Start(); err != nil {
+		return err
+	}
+
+	// Salva as alterações no banco de dados
+	if err := s.Repository.Update(id, cp); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *ServiceImpl) Cancel(id string) error {
+	cp, err := s.Repository.FindById(id)
+
+	if err != nil {
+		return err
+	}
+
+	// Altera dados do objeto
+	if err := cp.Cancel(); err != nil {
+		return err
+	}
+
+	// Salva as alterações no banco de dados
+	if err := s.Repository.Update(id, cp); err != nil {
+		return err
 	}
 
 	return nil
