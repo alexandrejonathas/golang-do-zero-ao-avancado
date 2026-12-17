@@ -1,12 +1,20 @@
 package endpoints
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/dgrijalva/jwt-go"
 	"github.com/go-chi/render"
+)
+
+type contextKey string
+
+const (
+	userIDKey contextKey = "user_id"
 )
 
 func Auth(next http.Handler) http.Handler {
@@ -40,6 +48,17 @@ func Auth(next http.Handler) http.Handler {
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		// Faz o parse do token string para o JWT
+		tokenJWT, _ := jwt.Parse(token, nil)
+		// Obtem as claims como um map
+		claims := tokenJWT.Claims.(jwt.MapClaims)
+
+		fmt.Println("claims:", claims["sub"])
+
+		// Cria uma nova variavel no contexto da requisição
+		ctx := context.WithValue(r.Context(), userIDKey, claims["sub"])
+
+		// Chama o proximo middleware passando o novo contexto da requisição
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

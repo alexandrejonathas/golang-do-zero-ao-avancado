@@ -31,9 +31,10 @@ type Campaign struct {
 	Contacts []Contact `validate:"min=1,dive" gorm:"constraint:OnDelete:CASCADE;"`
 	Status Status `validate:"required,oneof=pending started done"`
 	CreatedAt time.Time `validate:"required" gorm:"size:30"`
+	CreatedBy string `validate:"required" gorm:"size:50"`
 }
 
-func NewCampaign(name string, content string, contactsRequest []contract.CreateContactRequest) (*Campaign, error) {
+func NewCampaign(name string, content string, contactsRequest []contract.CreateContactRequest, userId string) (*Campaign, error) {
 
 	contacts := make([]Contact, len(contactsRequest))
 
@@ -49,6 +50,7 @@ func NewCampaign(name string, content string, contactsRequest []contract.CreateC
 		Contacts: contacts,
 		Status: StatusPending,
 		CreatedAt: time.Now(),
+		CreatedBy: userId,
 	}
 
 	err := errs.ValidateStruct(campaign)

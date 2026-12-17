@@ -11,7 +11,9 @@ func (h *Handler) CreateCampaign(w http.ResponseWriter, r *http.Request) (interf
 	var campaignRequest contract.CreateCampaignRequest
 	render.DecodeJSON(r.Body, &campaignRequest)
 
-	cp, err := h.CampaignService.Create(&campaignRequest)
+	userId, _ := r.Context().Value(userIDKey).(string)
+
+	cp, err := h.CampaignService.Create(&campaignRequest, userId)
 
 	if err != nil {
 		return nil, 0, err

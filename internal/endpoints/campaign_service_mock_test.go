@@ -10,8 +10,8 @@ type ServiceMock struct {
 	mock.Mock
 }
 
-func (s *ServiceMock) Create(newCampaignDto *contract.CreateCampaignRequest) (*campaign.Campaign, error) {
-	args := s.Called(newCampaignDto)
+func (s *ServiceMock) Create(newCampaignDto *contract.CreateCampaignRequest, userId string) (*campaign.Campaign, error) {
+	args := s.Called(newCampaignDto, userId)
 	cp, _ := args.Get(0).(*campaign.Campaign)
 	return cp, args.Error(1)
 }

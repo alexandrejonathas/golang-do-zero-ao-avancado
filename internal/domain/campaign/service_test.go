@@ -14,29 +14,6 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-var (
-	createContacts = []contract.CreateContactRequest{
-		{Email: faker.New().Person().Contact().Email},
-	}
-	newCampaign = contract.CreateCampaignRequest{
-		Name: "Teste de campanha",
-		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
-		Contacts: createContacts,
-	}
-
-	updateContacts = []contract.UpdateContactRequest{
-		{
-			ID: uuid.NewString(),
-			Email: faker.New().Person().Contact().Email,
-		},
-	}
-	updateCampaign = contract.UpdateCampaignRequest{
-		Name: "Teste de campanha alterada",
-		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
-		Contacts: updateContacts,
-	}
-
-)
 
 func TestCreateCampaign(t *testing.T) {
 	assert := assert.New(t)
@@ -55,7 +32,7 @@ func TestCreateCampaign(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	id, err := service.Create(&newCampaign)
+	id, err := service.Create(&newCampaign, userId)
 
 	assert.NotNil(id)
 	assert.Nil(err)
@@ -79,7 +56,7 @@ func TestCreateCampaignWithoutName(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	id, err := service.Create(&inavlidCampaign)
+	id, err := service.Create(&inavlidCampaign, userId)
 
 	assert.Empty(id)
 	assert.NotNil(err)
@@ -99,7 +76,7 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 		Repository: repositoryMock,
 	}
 
-	_, err := service.Create(&newCampaign)
+	_, err := service.Create(&newCampaign, userId)
 
 	assert.NotNil(err)
 	assert.True(errors.Is(errs.ErrInternal, err))
@@ -279,6 +256,7 @@ func TestCampaignUpdate(t *testing.T) {
 		Contacts: contacts,
 		CreatedAt: time.Now(),
 		Status: campaign.StatusPending,
+		CreatedBy: userId,
 	}	
 	
 	// Cria uma validação para retornar o valor esperado com base na validação

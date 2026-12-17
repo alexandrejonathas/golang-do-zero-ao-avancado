@@ -6,17 +6,7 @@ import (
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
-	"github.com/jaswdr/faker"
 	"github.com/stretchr/testify/assert"
-)
-
-var (
-	fake = faker.New()
-	name = fake.Lorem().Text(30)
-	content = fake.Lorem().Text(500)
-	contacts = []contract.CreateContactRequest{
-		{Email: faker.New().Person().Contact().Email},
-	}
 )
 
 func TestNewCampaign(t *testing.T) {
@@ -26,7 +16,7 @@ func TestNewCampaign(t *testing.T) {
 	now := time.Now().Add(-time.Minute)
 
 	//action
-	cp, _ := campaign.NewCampaign(name, content, contacts)
+	cp, _ := campaign.NewCampaign(name, content, contacts, userId)
 
 	// assert
 	assert.NotNil(cp.ID)
@@ -45,7 +35,7 @@ func TestNewCampaignWithoutName(t *testing.T) {
 	errorMessage := "name is required with min 5"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts)
+	_, err := campaign.NewCampaign(name, content, contacts, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -57,7 +47,7 @@ func TestNewCampaignWithNameGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "name is required with max 30"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts)
+	_, err := campaign.NewCampaign(name, content, contacts, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -69,7 +59,7 @@ func TestNewCampaignWithoutContent(t *testing.T) {
 	errorMessage := "content is required with min 20"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts)
+	_, err := campaign.NewCampaign(name, content, contacts, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -81,7 +71,7 @@ func TestNewCampaignWithContentGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "content is required with max 1024"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts)
+	_, err := campaign.NewCampaign(name, content, contacts, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -93,7 +83,18 @@ func TestNewCampaignWithoutEmails(t *testing.T) {
 	errorMessage := "contacts is required with min 1"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts)
+	_, err := campaign.NewCampaign(name, content, contacts, userId)
+	assert.Error(err)
+	assert.Equal(errorMessage, err.Error())
+}
+
+func TestNewCampaignWithoutUserId(t *testing.T) {
+	assert := assert.New(t)
+	//arrange
+	errorMessage := "createdby is required"
+
+	//action
+	_, err := campaign.NewCampaign(name, content, contacts, "")
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }

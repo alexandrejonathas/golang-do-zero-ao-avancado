@@ -8,7 +8,7 @@ import (
 )
 
 type Service interface {
-	Create(newCampaignDto *contract.CreateCampaignRequest) (*Campaign, error)
+	Create(newCampaignDto *contract.CreateCampaignRequest, userId string) (*Campaign, error)
 	List() ([]Campaign, error)
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
@@ -21,11 +21,13 @@ type ServiceImpl struct {
 	Repository Repository
 }
 
-func (s *ServiceImpl) Create(campaignRequest *contract.CreateCampaignRequest) (*Campaign, error) {
+func (s *ServiceImpl) Create(campaignRequest *contract.CreateCampaignRequest, userId string) (*Campaign, error) {
+	// TODO fix arg userID
 	campaign, err := NewCampaign(
 		campaignRequest.Name,
 		campaignRequest.Content,
 		campaignRequest.Contacts,
+		userId,
 	)
 
 	if err != nil {
