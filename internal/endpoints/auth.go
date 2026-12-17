@@ -17,6 +17,15 @@ const (
 	userIDKey contextKey = "user_id"
 )
 
+func ContextWithUserID(ctx context.Context, userID string) context.Context {
+	return context.WithValue(ctx, userIDKey, userID)
+}
+
+func UserIDFromContext(ctx context.Context) (string, bool) {
+	userID, ok := ctx.Value(userIDKey).(string)
+	return userID, ok
+}
+
 func Auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
 
@@ -56,7 +65,7 @@ func Auth(next http.Handler) http.Handler {
 		fmt.Println("claims:", claims["sub"])
 
 		// Cria uma nova variavel no contexto da requisição
-		ctx := context.WithValue(r.Context(), userIDKey, claims["sub"])
+		ctx := ContextWithUserID(r.Context(), claims["sub"].(string))
 
 		// Chama o proximo middleware passando o novo contexto da requisição
 		next.ServeHTTP(w, r.WithContext(ctx))

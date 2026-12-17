@@ -49,7 +49,9 @@ func TestCreateCampaignWithSuccess(t *testing.T) {
 		return newCampaignDto.Name == body.Name &&
 			newCampaignDto.Content == body.Content
 		}),
-		mock.Anything,
+		mock.MatchedBy(func(id string)bool{
+			return id == userId
+		}),
 	).Return(&expectedCampaign, nil)
 
 	handler := endpoints.Handler{
@@ -60,6 +62,11 @@ func TestCreateCampaignWithSuccess(t *testing.T) {
 	json.NewEncoder(&buf).Encode(body)
 
 	req, _ := http.NewRequest("POST", "/", &buf)
+
+	ctx := endpoints.ContextWithUserID(req.Context(), userId)
+
+	req = req.WithContext(ctx)
+
 	res := httptest.NewRecorder()
 
 	// Action
