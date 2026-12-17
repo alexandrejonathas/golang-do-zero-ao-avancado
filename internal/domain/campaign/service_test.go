@@ -323,3 +323,33 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 
 	repositoryMock.AssertExpectations(t)
 }
+
+func TestServiceLifecycle(t *testing.T) {
+	dbErr := errors.New("database error")
+	for _, action := range []struct {
+		name string
+		call func(*campaign.ServiceImpl, string) error
+	}{{"start", (*campaign.ServiceImpl).Start}, {"cancel", (*campaign.ServiceImpl).Cancel}} {
+		for _, tc := range []struct {
+			name                        string
+			status                      campaign.Status
+			findErr, updateErr, wantErr error
+		}{
+			{"success", campaign.StatusPending, nil, nil, nil},
+			{"find error", campaign.StatusPending, dbErr, nil, dbErr},
+			{"invalid status", campaign.StatusDone, nil, nil, campaign.ErrInvalidStatus},
+			{"update error", campaign.StatusPending, nil, dbErr, dbErr},
+		} {
+			t.Run(action.name+"/"+tc.name, func(t *testing.T) {
+				repo := new(RepositoryMock)
+				repo.On("FindById", "id").Return(&campaign.Campaign{Status: tc.status}, tc.findErr).Once()
+				if tc.findErr == nil && tc.status == campaign.StatusPending {
+					repo.On("Update", "id").Return(tc.updateErr).Once()
+				}
+				err := action.call(&campaign.ServiceImpl{Repository: repo}, "id")
+				assert.ErrorIs(t, err, tc.wantErr)
+				repo.AssertExpectations(t)
+			})
+		}
+	}
+}

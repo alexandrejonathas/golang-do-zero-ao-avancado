@@ -34,6 +34,7 @@ func TestCampaignRepositorySave(t * testing.T) {
 			c.Content,
 			string(c.Status),
 			c.CreatedAt,
+			c.CreatedBy,
 		).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 
@@ -68,6 +69,7 @@ func TestCampaignRepositorySaveReturnsDatabaseError(t *testing.T) {
 			c.Content,
 			string(c.Status),
 			c.CreatedAt,
+			c.CreatedBy,
 		).
 		WillReturnError(databaseErr)
 

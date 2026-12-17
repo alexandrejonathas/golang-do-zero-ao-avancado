@@ -98,3 +98,30 @@ func TestNewCampaignWithoutUserId(t *testing.T) {
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
+
+func TestCampaignStatusTransitions(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		from, to campaign.Status
+		call     func(*campaign.Campaign) error
+		valid    bool
+	}{
+		{"start pending", campaign.StatusPending, campaign.StatusStarted, (*campaign.Campaign).Start, true},
+		{"start started", campaign.StatusStarted, campaign.StatusStarted, (*campaign.Campaign).Start, false},
+		{"cancel pending", campaign.StatusPending, campaign.StatusCanceled, (*campaign.Campaign).Cancel, true},
+		{"cancel done", campaign.StatusDone, campaign.StatusDone, (*campaign.Campaign).Cancel, false},
+		{"done started", campaign.StatusStarted, campaign.StatusDone, (*campaign.Campaign).Done, true},
+		{"done pending", campaign.StatusPending, campaign.StatusPending, (*campaign.Campaign).Done, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &campaign.Campaign{Status: tc.from}
+			err := tc.call(c)
+			if tc.valid {
+				assert.NoError(t, err)
+			} else {
+				assert.ErrorIs(t, err, campaign.ErrInvalidStatus)
+			}
+			assert.Equal(t, tc.to, c.Status)
+		})
+	}
+}

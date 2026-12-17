@@ -120,12 +120,12 @@ func (c *Campaign) Start() error {
 		c.Status = StatusStarted
 		return nil
 	}
-	
+
 	return ErrInvalidStatus
 }
 
 func (c *Campaign) Cancel() error {
-	if c.Status == StatusPending || c.Status == StatusStarted {
+	if c.Status == StatusPending {
 		c.Status = StatusCanceled
 		return nil
 	}
