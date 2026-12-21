@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -39,7 +40,14 @@ func Auth(next http.Handler) http.Handler {
 
 		token := strings.Replace(bearerToken, "Bearer ", "", 1)
 
-		provider, err := oidc.NewProvider(r.Context(), "http://localhost:7080/realms/campaign_provider")
+		url_provider := fmt.Sprintf(
+			"http://%s:%s/realms/%s",
+			os.Getenv("PROVIDER_HOST"),
+			os.Getenv("PROVIDER_PORT"),
+			os.Getenv("PROVIDER_NAME"),
+		)
+
+		provider, err := oidc.NewProvider(r.Context(), url_provider)
 
 		if err != nil {
 			fmt.Println("err-provider:", err.Error())

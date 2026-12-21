@@ -15,7 +15,7 @@ services:
     container_name: keycloak-dev
     restart: always
     environment:
-      - KC_HOSTNAME=localhost
+      - KC_HOSTNAME=keycloak-dev
       - KC_HOSTNAME_PORT=7080
       - KC_BOOTSTRAP_ADMIN_USERNAME=admin
       - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
@@ -39,3 +39,39 @@ services:
       - 7443:7443
     depends_on:
       - mysql-dev
+
+  postgres-dev:
+    image: postgres:latest
+    container_name: postgres-dev
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=db_campaigns
+    volumes:
+      - ./docker_data/postgres:/var/lib/postgresql
+    ports:
+      - 5433:5432
+
+  campaign-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campaign-dev
+    volumes:
+      - .:/app
+      - ./docker_data/go_pkg_cache:/go/pkg/mod
+    environment:
+      - CGO_ENABLED=0
+      - DB_HOST=postgres-dev
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=db_campaigns
+      - PROVIDER_HOST=keycloak-dev
+      - PROVIDER_PORT=7080
+      - PROVIDER_NAME=campaign_provider
+    ports:
+      - 3000:3000
+    depends_on:
+      - postgres-dev
+      - keycloak-dev
