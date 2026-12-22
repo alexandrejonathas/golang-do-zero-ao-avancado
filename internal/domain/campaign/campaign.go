@@ -115,6 +115,15 @@ func (c *Campaign) Update(name string, content string, inputs []contract.UpdateC
 	return nil
 }
 
+func (c *Campaign) Pending() error {
+	if c.Status == StatusStarted {
+		c.Status = StatusPending
+		return nil
+	}
+
+	return ErrInvalidStatus
+}
+
 func (c *Campaign) Start() error {
 	if c.Status == StatusPending {
 		c.Status = StatusStarted

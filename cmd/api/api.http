@@ -7,7 +7,6 @@ Content-Type: application/x-www-form-urlencoded
 
 client_id=campaign_app&client_secret={{token}}&grant_type=client_credentials
 
-
 ### Authenticação user
 # @name login 
 POST {{keycloakUrl}}/realms/campaign_provider/protocol/openid-connect/token

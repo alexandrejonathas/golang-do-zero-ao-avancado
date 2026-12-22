@@ -102,27 +102,24 @@ func (s *ServiceImpl) Start(id string) error {
 		return err
 	}
 
-	// Altera dados do objeto
 	if err := cp.Start(); err != nil {
 		return err
 	}
 
-	// Salva as alterações no banco de dados
 	if err := s.Repository.Update(id, cp); err != nil {
 		return err
 	}
 
-	if err := s.SendMail(cp); err != nil {
-		return err
-	}
-
-	if err := cp.Done(); err != nil {
-		return err
-	}
-
-	if err := s.Repository.Update(id, cp); err != nil {
-		return err
-	}
+	// problema dessa abordagem, caso ocorra algum problema e a aplicação crash antes do envio de email ser disparado, 
+	// esse evento nunca vai contecer, e o status vai ficar eternamente como started.
+	go func() {
+		if err := s.SendMail(cp); err != nil {
+			cp.Pending()
+		} else {
+			cp.Done()
+		}
+		s.Repository.Update(id, cp)
+	}()
 
 	return nil
 }
