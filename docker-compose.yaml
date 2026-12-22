@@ -70,6 +70,9 @@ services:
       - PROVIDER_HOST=keycloak-dev
       - PROVIDER_PORT=7080
       - PROVIDER_NAME=campaign_provider
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+      - EMAIL_SMTP=${EMAIL_SMTP}
     ports:
       - 3000:3000
     depends_on:

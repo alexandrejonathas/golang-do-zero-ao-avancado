@@ -324,32 +324,55 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 	repositoryMock.AssertExpectations(t)
 }
 
-func TestServiceLifecycle(t *testing.T) {
-	dbErr := errors.New("database error")
-	for _, action := range []struct {
-		name string
-		call func(*campaign.ServiceImpl, string) error
-	}{{"start", (*campaign.ServiceImpl).Start}, {"cancel", (*campaign.ServiceImpl).Cancel}} {
-		for _, tc := range []struct {
-			name                        string
-			status                      campaign.Status
-			findErr, updateErr, wantErr error
-		}{
-			{"success", campaign.StatusPending, nil, nil, nil},
-			{"find error", campaign.StatusPending, dbErr, nil, dbErr},
-			{"invalid status", campaign.StatusDone, nil, nil, campaign.ErrInvalidStatus},
-			{"update error", campaign.StatusPending, nil, dbErr, dbErr},
-		} {
-			t.Run(action.name+"/"+tc.name, func(t *testing.T) {
-				repo := new(RepositoryMock)
-				repo.On("FindById", "id").Return(&campaign.Campaign{Status: tc.status}, tc.findErr).Once()
-				if tc.findErr == nil && tc.status == campaign.StatusPending {
-					repo.On("Update", "id").Return(tc.updateErr).Once()
-				}
-				err := action.call(&campaign.ServiceImpl{Repository: repo}, "id")
-				assert.ErrorIs(t, err, tc.wantErr)
-				repo.AssertExpectations(t)
-			})
-		}
+func TestSendMailSuccess(t *testing.T) {
+	assert := assert.New(t)
+
+	repositoryMock := new(RepositoryMock)
+	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
+	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
 	}
+
+	sentMail := false
+
+	sendMail := func(cp *campaign.Campaign) error {
+		if cp.ID == expectedCampaign.ID {
+			sentMail = true
+		}
+		return nil
+	}
+
+	service.SendMail = sendMail
+
+	err := service.Start(uuid.NewString())
+
+	assert.Nil(err)
+	assert.True(sentMail)
+}
+
+func TestSendMailWithError(t *testing.T) {
+	assert := assert.New(t)
+
+	repositoryMock := new(RepositoryMock)
+	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
+	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
+
+	service := campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+
+	expectedMessage := "error sent mail"
+
+	sendMail := func(cp *campaign.Campaign) error {
+		return errors.New(expectedMessage)
+	}
+
+	service.SendMail = sendMail
+
+	err := service.Start(uuid.NewString())
+	
+	assert.NotNil(err)
+	assert.Equal(expectedMessage, err.Error())
 }

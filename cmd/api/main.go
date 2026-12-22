@@ -6,6 +6,7 @@ import (
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/infra/database"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/infra/mail"
 	"github.com/go-chi/chi"
 	"github.com/go-chi/chi/v5/middleware"
 )
@@ -23,6 +24,7 @@ func main() {
 		Repository: &database.CampaignRepository{
 			DB: db,
 		},
+		SendMail: mail.SendMail,
 	}
 
 	handler := endpoints.Handler{

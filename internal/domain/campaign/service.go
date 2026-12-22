@@ -19,6 +19,7 @@ type Service interface {
 
 type ServiceImpl struct {
 	Repository Repository
+	SendMail func(campaign *Campaign) error
 }
 
 func (s *ServiceImpl) Create(campaignRequest *contract.CreateCampaignRequest, userId string) (*Campaign, error) {
@@ -108,6 +109,10 @@ func (s *ServiceImpl) Start(id string) error {
 
 	// Salva as alterações no banco de dados
 	if err := s.Repository.Update(id, cp); err != nil {
+		return err
+	}
+
+	if err := s.SendMail(cp); err != nil {
 		return err
 	}
 
