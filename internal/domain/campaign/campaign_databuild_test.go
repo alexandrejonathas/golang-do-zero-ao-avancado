@@ -1,6 +1,8 @@
 package campaign_test
 
 import (
+	"time"
+
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/google/uuid"
@@ -13,32 +15,74 @@ var (
 	name = fake.Lorem().Text(30)
 	content = fake.Lorem().Text(500)
 	userId = uuid.NewString()
+	campaignId = uuid.NewString()
+	contactId = uuid.NewString()
 
-	contacts = []contract.CreateContactRequest{
+	repositoryMock *RepositoryMock
+	service campaign.ServiceImpl
+
+	createContactsRequest = []contract.CreateContactRequest{
 		{Email: faker.New().Person().Contact().Email},
 	}
 
-	createContacts = []contract.CreateContactRequest{
-		{Email: faker.New().Person().Contact().Email},
-	}
 
-	newCampaign = contract.CreateCampaignRequest{
+	createCampaignRequest = &contract.CreateCampaignRequest{
 		Name: "Teste de campanha",
 		Content: "Teste de conteudo agora precisa ter no minimo 20 linhas",
-		Contacts: createContacts,
+		Contacts: createContactsRequest,
 	}
 
-	updateContacts = []contract.UpdateContactRequest{
+	updateContactsRequest = []contract.UpdateContactRequest{
 		{
-			ID: uuid.NewString(),
+			ID: contactId,
 			Email: faker.New().Person().Contact().Email,
 		},
 	}
 
-	expectedCampaign, _ = campaign.NewCampaign(
+	updateCampaignRequest = &contract.UpdateCampaignRequest{
+		Name: faker.New().Lorem().Text(20),
+		Content: faker.New().Lorem().Text(100),
+		Contacts: updateContactsRequest,
+	}	
+
+	expectedContacts = []campaign.Contact{
+		{ ID: contactId, Email: faker.New().Person().Contact().Email, CampaignID: campaignId },
+	}
+
+	expectedCampaign = &campaign.Campaign{
+		ID: campaignId,
+		Name: faker.New().App().Name(),
+		Content: faker.New().Lorem().Text(1024),
+		Contacts: expectedContacts,
+		Status: campaign.StatusPending,
+		CreatedBy: userId,
+		CreatedAt: time.Now(),
+	}
+
+	contactsSendEmail = []contract.CreateContactRequest{
+		{Email: faker.New().Person().Contact().Email},
+	}	
+
+	expectedCampaignSendEmail, _ = campaign.NewCampaign(
 		faker.New().App().Name(),
 		faker.New().Lorem().Text(1024),
-		contacts,
-		uuid.NewString(),
-	)
+		contactsSendEmail,
+		userId,
+	)	
+
+	expectedList = []campaign.Campaign{
+		{
+			ID: uuid.NewString(),
+			Name: faker.New().Lorem().Text(10),
+			Content: faker.New().Lorem().Text(50),
+			CreatedAt: time.Now(),
+		},
+		{
+			ID: uuid.NewString(),
+			Name: faker.New().Lorem().Text(10),
+			Content: faker.New().Lorem().Text(50),
+			CreatedAt: time.Now(),
+		},
+	}
+
 )

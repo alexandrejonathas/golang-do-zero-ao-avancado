@@ -3,7 +3,6 @@ package campaign_test
 import (
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
@@ -14,25 +13,26 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
+func setUp() {
+	repositoryMock = new(RepositoryMock)
+	service = campaign.ServiceImpl{
+		Repository: repositoryMock,
+	}
+}
 
 func TestCreateCampaign(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Save", mock.MatchedBy(func(campaign *campaign.Campaign) bool {
-		return campaign.Name == newCampaign.Name &&
-			campaign.Content == newCampaign.Content &&
-			len(campaign.Contacts) == len(newCampaign.Contacts)
+		return campaign.Name == createCampaignRequest.Name &&
+			campaign.Content == createCampaignRequest.Content &&
+			len(campaign.Contacts) == len(createCampaignRequest.Contacts)
 	})).Return(nil)
 
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
-
-	id, err := service.Create(&newCampaign, userId)
+	id, err := service.Create(createCampaignRequest, userId)
 
 	assert.NotNil(id)
 	assert.Nil(err)
@@ -43,17 +43,12 @@ func TestCreateCampaign(t *testing.T) {
 func TestCreateCampaignWithoutName(t *testing.T) {
 	assert := assert.New(t)
 
+	setUp()
+
 	inavlidCampaign := contract.CreateCampaignRequest{
 		Name: "",
 		Content: faker.New().Lorem().Text(100),
-		Contacts: createContacts,
-	}
-
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
+		Contacts: createContactsRequest,
 	}
 
 	id, err := service.Create(&inavlidCampaign, userId)
@@ -66,22 +61,17 @@ func TestCreateCampaignWithoutName(t *testing.T) {
 func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Save", mock.Anything).Return(errs.ErrInternal)
 
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
-
-	_, err := service.Create(&newCampaign, userId)
+	_, err := service.Create(createCampaignRequest, userId)
 
 	assert.NotNil(err)
 	assert.True(errors.Is(errs.ErrInternal, err))
 	assert.Equal(errs.ErrInternal.Error(), err.Error())
-	
+
 	//Verifica ao final do test se todas as chamadas e configuradas no mock realmente aconteceram como combinado.
 	repositoryMock.AssertExpectations(t)
 }
@@ -89,30 +79,10 @@ func TestCreateCampaignValidateErrorInRepositorySave(t *testing.T) {
 func TestListCampaign(t *testing.T) {
 	assert := assert.New(t)
 
-	expectedList := []campaign.Campaign{
-		{
-			ID: uuid.NewString(),
-			Name: faker.New().Lorem().Text(10),
-			Content: faker.New().Lorem().Text(50),
-			CreatedAt: time.Now(),
-		},
-		{
-			ID: uuid.NewString(),
-			Name: faker.New().Lorem().Text(10),
-			Content: faker.New().Lorem().Text(50),
-			CreatedAt: time.Now(),
-		},
-	}
-
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("List", mock.Anything).Return(expectedList, nil)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	list, err := service.List()
 
@@ -126,15 +96,10 @@ func TestListCampaign(t *testing.T) {
 func TestListCampaignReturnsError(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("List", mock.Anything).Return(nil, errs.ErrInternal)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	_, err := service.List()
 
@@ -146,22 +111,10 @@ func TestListCampaignReturnsError(t *testing.T) {
 func TestCampaignFindById(t *testing.T) {
 	assert := assert.New(t)
 
-	expectedCampaign := campaign.Campaign{
-		ID: uuid.NewString(),
-		Name: faker.New().Lorem().Text(10),
-		Content: faker.New().Lorem().Text(50),
-		CreatedAt: time.Now(),
-	}
-
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
-	repositoryMock.On("FindById", mock.Anything).Return(&expectedCampaign, nil)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
+	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
 
 	cp, err := service.FindById(uuid.NewString())
 
@@ -175,15 +128,10 @@ func TestCampaignFindById(t *testing.T) {
 func TestCampaignFindByIdReturnError(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("FindById", mock.Anything).Return(nil, campaign.ErrNotFound)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	_, err := service.FindById(uuid.NewString())
 
@@ -195,15 +143,10 @@ func TestCampaignFindByIdReturnError(t *testing.T) {
 func TestCampaignDelete(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Delete", mock.Anything).Return(nil)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	err := service.Delete(uuid.NewString())
 
@@ -215,15 +158,10 @@ func TestCampaignDelete(t *testing.T) {
 func TestCampaignDeleteReturnError(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Delete", mock.Anything).Return(campaign.ErrNotFound)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	err := service.Delete(uuid.NewString())
 
@@ -235,45 +173,15 @@ func TestCampaignDeleteReturnError(t *testing.T) {
 func TestCampaignUpdate(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
-
-	campaignId := uuid.NewString()
-	contacts := make([]campaign.Contact, 0, len(updateContacts))
-
-	for _, c := range updateContacts {
-		contacts = append(contacts, campaign.Contact{
-			ID: c.ID,
-			Email: c.Email,
-			CampaignID: campaignId,
-		})
-	}
-
-	expectedCampaign := campaign.Campaign{
-		ID: campaignId,
-		Name: faker.New().Lorem().Text(10),
-		Content: faker.New().Lorem().Text(50),
-		Contacts: contacts,
-		CreatedAt: time.Now(),
-		Status: campaign.StatusPending,
-		CreatedBy: userId,
-	}	
-	
-	// Cria uma validação para retornar o valor esperado com base na validação
-	repositoryMock.On("FindById", mock.Anything).Return(&expectedCampaign, nil)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
-	repositoryMock.On("Update", mock.Anything).Return(nil)
+	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
 
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
+	// Cria uma validação para retornar o valor esperado com base na validação
+	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
 
-	err := service.Update(uuid.NewString(), &contract.UpdateCampaignRequest{
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: updateContacts,
-	})
+	err := service.Update(campaignId, updateCampaignRequest)
 
 	assert.Nil(err)
 
@@ -283,15 +191,10 @@ func TestCampaignUpdate(t *testing.T) {
 func TestCampaignUpdateReturnError(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)
+	setUp()
 
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Delete", mock.Anything).Return(campaign.ErrNotFound)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	err := service.Delete(uuid.NewString())
 
@@ -303,21 +206,12 @@ func TestCampaignUpdateReturnError(t *testing.T) {
 func TestCampaignUpdateNotFound(t *testing.T) {
 	assert := assert.New(t)
 
-	// Instancia o mock
-	repositoryMock := new(RepositoryMock)	
-	
+	setUp()
+
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("FindById", mock.Anything).Return(nil, campaign.ErrNotFound)
 
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
-
-	err := service.Update(uuid.NewString(), &contract.UpdateCampaignRequest{
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(100),
-		Contacts: updateContacts,
-	})
+	err := service.Update(uuid.NewString(), updateCampaignRequest)
 
 	assert.NotNil(err)
 
@@ -327,18 +221,15 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 func TestSendMailSuccess(t *testing.T) {
 	assert := assert.New(t)
 
-	repositoryMock := new(RepositoryMock)
-	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
-	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
+	setUp()
 
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
+	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaignSendEmail, nil)
+	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
 
 	sentMail := false
 
 	sendMail := func(cp *campaign.Campaign) error {
-		if cp.ID == expectedCampaign.ID {
+		if cp.ID == expectedCampaignSendEmail.ID {
 			sentMail = true
 		}
 		return nil
@@ -355,13 +246,10 @@ func TestSendMailSuccess(t *testing.T) {
 func TestSendMailWithError(t *testing.T) {
 	assert := assert.New(t)
 
-	repositoryMock := new(RepositoryMock)
+	setUp()
+
 	repositoryMock.On("FindById", mock.Anything).Return(expectedCampaign, nil)
 	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
-
-	service := campaign.ServiceImpl{
-		Repository: repositoryMock,
-	}
 
 	expectedMessage := "error sent mail"
 
@@ -372,7 +260,7 @@ func TestSendMailWithError(t *testing.T) {
 	service.SendMail = sendMail
 
 	err := service.Start(uuid.NewString())
-	
+
 	assert.NotNil(err)
 	assert.Equal(expectedMessage, err.Error())
 }

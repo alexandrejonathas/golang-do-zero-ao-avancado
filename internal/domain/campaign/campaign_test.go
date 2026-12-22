@@ -16,14 +16,14 @@ func TestNewCampaign(t *testing.T) {
 	now := time.Now().Add(-time.Minute)
 
 	//action
-	cp, _ := campaign.NewCampaign(name, content, contacts, userId)
+	cp, _ := campaign.NewCampaign(name, content, createContactsRequest, userId)
 
 	// assert
 	assert.NotNil(cp.ID)
 	assert.NotEmpty(cp.ID)
 	assert.Equal(name, cp.Name)
 	assert.Equal(content, cp.Content)
-	assert.Equal(len(contacts), len(cp.Contacts))
+	assert.Equal(len(createContactsRequest), len(cp.Contacts))
 	assert.Equal(campaign.StatusPending, cp.Status)
 	assert.Greater(cp.CreatedAt, now)
 }
@@ -35,7 +35,7 @@ func TestNewCampaignWithoutName(t *testing.T) {
 	errorMessage := "name is required with min 5"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts, userId)
+	_, err := campaign.NewCampaign(name, content, createContactsRequest, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -47,7 +47,7 @@ func TestNewCampaignWithNameGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "name is required with max 30"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts, userId)
+	_, err := campaign.NewCampaign(name, content, createContactsRequest, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -59,7 +59,7 @@ func TestNewCampaignWithoutContent(t *testing.T) {
 	errorMessage := "content is required with min 20"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts, userId)
+	_, err := campaign.NewCampaign(name, content, createContactsRequest, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -71,7 +71,7 @@ func TestNewCampaignWithContentGreaterThanMaxLength(t *testing.T) {
 	errorMessage := "content is required with max 1024"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts, userId)
+	_, err := campaign.NewCampaign(name, content, createContactsRequest, userId)
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
@@ -94,7 +94,7 @@ func TestNewCampaignWithoutUserId(t *testing.T) {
 	errorMessage := "createdby is required"
 
 	//action
-	_, err := campaign.NewCampaign(name, content, contacts, "")
+	_, err := campaign.NewCampaign(name, content, createContactsRequest, "")
 	assert.Error(err)
 	assert.Equal(errorMessage, err.Error())
 }
