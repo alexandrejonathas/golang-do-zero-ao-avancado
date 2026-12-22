@@ -116,6 +116,14 @@ func (s *ServiceImpl) Start(id string) error {
 		return err
 	}
 
+	if err := cp.Done(); err != nil {
+		return err
+	}
+
+	if err := s.Repository.Update(id, cp); err != nil {
+		return err
+	}
+
 	return nil
 }
 
