@@ -46,3 +46,13 @@ func (s *ServiceMock) Cancel(id string) error {
 	args := s.Called(id)
 	return args.Error(0)
 }
+
+func (s *ServiceMock) FetchCampaignsToBeSent() ([]campaign.Campaign, error) {
+	args := s.Called()
+	return args.Get(0).([]campaign.Campaign), args.Error(1)
+}
+
+func (s *ServiceMock) SendEmail(cp *campaign.Campaign) error {
+	args := s.Called(cp)
+	return args.Error(0)
+}

@@ -6,4 +6,5 @@ type Repository interface {
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
 	Update(id string, campaign *Campaign) error
+	FetchCampaignsToBeSent() ([]Campaign, error)
 }

@@ -44,9 +44,9 @@ services:
     image: postgres:latest
     container_name: postgres-dev
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=db_campaigns
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
     volumes:
       - ./docker_data/postgres:/var/lib/postgresql
     ports:
@@ -62,11 +62,11 @@ services:
       - ./docker_data/go_pkg_cache:/go/pkg/mod
     environment:
       - CGO_ENABLED=0
-      - DB_HOST=postgres-dev
-      - DB_PORT=5432
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
-      - DB_NAME=db_campaigns
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
       - PROVIDER_HOST=keycloak-dev
       - PROVIDER_PORT=7080
       - PROVIDER_NAME=campaign_provider
@@ -78,3 +78,24 @@ services:
     depends_on:
       - postgres-dev
       - keycloak-dev
+
+  campaign-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: campaign-worker
+    volumes:
+      - .:/app
+      - ./docker_data/go_pkg_cache:/go/pkg/mod
+    environment:
+      - CGO_ENABLED=0
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+      - EMAIL_SMTP=${EMAIL_SMTP}
+    depends_on:
+      - postgres-dev

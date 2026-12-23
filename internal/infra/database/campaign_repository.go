@@ -79,3 +79,14 @@ func (r *CampaignRepository) Update(id string, c *campaign.Campaign) error {
 
 	return nil	
 }
+
+func (r *CampaignRepository) FetchCampaignsToBeSent() ([]campaign.Campaign, error) {
+	campaigns := make([]campaign.Campaign, 0)
+	result := r.DB.Preload("Contacts").Where("status=?", "started").Find(&campaigns)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return campaigns, nil
+}

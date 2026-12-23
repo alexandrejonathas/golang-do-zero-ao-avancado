@@ -7,12 +7,13 @@ import (
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/contract"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestNewCampaign(t *testing.T) {
 	assert := assert.New(t)
 	//arrange
-	
+
 	now := time.Now().Add(-time.Minute)
 
 	//action
@@ -124,4 +125,39 @@ func TestCampaignStatusTransitions(t *testing.T) {
 			assert.Equal(t, tc.to, c.Status)
 		})
 	}
+}
+func TestCampaignUpdateContactScenarios(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		contacts     []contract.UpdateContactRequest
+		campaignName string
+		errorText    string
+	}{
+		{"new contact", []contract.UpdateContactRequest{{Email: "new@example.com"}}, "Valid name", ""},
+		{"duplicate contact", []contract.UpdateContactRequest{{ID: "contact-1", Email: "a@example.com"}, {ID: "contact-1", Email: "b@example.com"}}, "Valid name", "duplicate contact"},
+		{"unknown contact", []contract.UpdateContactRequest{{ID: "unknown", Email: "a@example.com"}}, "Valid name", "does not belong"},
+		{"invalid fields", []contract.UpdateContactRequest{{ID: "contact-1", Email: "a@example.com"}}, "", "name"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cp, err := campaign.NewCampaign("Valid name", "Valid content for campaign", []contract.CreateContactRequest{{Email: "a@example.com"}}, "user")
+			require.NoError(t, err)
+			cp.Contacts[0].ID = "contact-1"
+			original := *cp
+			err = cp.Update(tc.campaignName, "Valid content for campaign", tc.contacts)
+			if tc.errorText != "" {
+				require.ErrorContains(t, err, tc.errorText)
+				assert.Equal(t, original, *cp)
+			} else {
+				require.NoError(t, err)
+				assert.NotEmpty(t, cp.Contacts[0].ID)
+				assert.Equal(t, cp.ID, cp.Contacts[0].CampaignID)
+			}
+		})
+	}
+}
+
+func TestPendingRejectsInvalidStatus(t *testing.T) {
+	cp := campaign.Campaign{Status: campaign.StatusDone}
+	assert.ErrorIs(t, cp.Pending(), campaign.ErrInvalidStatus)
+	assert.Equal(t, campaign.StatusDone, cp.Status)
 }

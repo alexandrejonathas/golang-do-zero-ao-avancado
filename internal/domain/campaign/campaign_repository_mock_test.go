@@ -37,3 +37,9 @@ func (r *RepositoryMock) Update(id string, cp *campaign.Campaign) error {
 	args := r.Called(id)
 	return args.Error(0)
 }
+
+func (r *RepositoryMock) FetchCampaignsToBeSent() ([]campaign.Campaign, error){
+	args := r.Called()
+	campaigns, _ := args.Get(0).([]campaign.Campaign)
+	return campaigns, args.Error(1)
+}

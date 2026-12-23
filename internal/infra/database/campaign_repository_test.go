@@ -7,12 +7,14 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gorm.io/gorm"
 )
 
-func TestCampaignRepositorySave(t * testing.T) {
+func TestCampaignRepositorySave(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
@@ -48,7 +50,7 @@ func TestCampaignRepositorySave(t * testing.T) {
 
 func TestCampaignRepositorySaveReturnsDatabaseError(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
-	
+
 	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
 	c := &campaign.Campaign{
@@ -80,7 +82,7 @@ func TestCampaignRepositorySaveReturnsDatabaseError(t *testing.T) {
 	require.ErrorIs(t, err, databaseErr)
 }
 
-func TestCampaignRepositoryList(t * testing.T) {
+func TestCampaignRepositoryList(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	createdAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
@@ -88,8 +90,8 @@ func TestCampaignRepositoryList(t * testing.T) {
 	rows := sqlmock.NewRows([]string{
 		"id", "name", "content", "status", "created_at",
 	}).
-	AddRow("id-1", "Campanha 1", "Conteúdo 1", "pending", createdAt).
-	AddRow("id-2", "Campanha 2", "Conteúdo 2", "started", createdAt)
+		AddRow("id-1", "Campanha 1", "Conteúdo 1", "pending", createdAt).
+		AddRow("id-2", "Campanha 2", "Conteúdo 2", "started", createdAt)
 
 	mock.ExpectQuery(`SELECT \* FROM "campaigns"`).
 		WillReturnRows(rows)
@@ -142,7 +144,7 @@ func TestCampaignRepositoryListEmpty(t *testing.T) {
 	assert.Empty(t, campaigns)
 }
 
-func TestCampaignRepositoryFindById(t * testing.T) {
+func TestCampaignRepositoryFindById(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := "campaign-123"
@@ -177,7 +179,7 @@ func TestCampaignRepositoryFindById(t * testing.T) {
 	assert.Equal(t, "ana@example.com", result.Contacts[0].Email)
 }
 
-func TestCampaignRepositoryFindByIdReturnNotFound(t * testing.T) {
+func TestCampaignRepositoryFindByIdReturnNotFound(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := "campaign-inexistente"
@@ -212,7 +214,7 @@ func TestCampaignRepositoryFindByIdReturnsDatabaseError(t *testing.T) {
 	assert.Nil(t, result)
 }
 
-func TestCampaignRepositoryDelete(t * testing.T) {
+func TestCampaignRepositoryDelete(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := uuid.NewString()
@@ -227,7 +229,7 @@ func TestCampaignRepositoryDelete(t * testing.T) {
 	require.NoError(t, err)
 }
 
-func TestCampaignRepositoryDeleteReturnNotFound(t * testing.T) {
+func TestCampaignRepositoryDeleteReturnNotFound(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := uuid.NewString()
@@ -242,25 +244,25 @@ func TestCampaignRepositoryDeleteReturnNotFound(t * testing.T) {
 	require.ErrorIs(t, err, campaign.ErrNotFound)
 }
 
-func TestCampaignRepositoryDeleteReturnDatabaseError(t * testing.T) {
+func TestCampaignRepositoryDeleteReturnDatabaseError(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := uuid.NewString()
 	databaseErr := errors.New("erro inesperado no banco")
 
 	mock.ExpectBegin()
-	
+
 	mock.ExpectExec(`DELETE FROM "campaigns" WHERE id = \$1`).
 		WithArgs(id).
 		WillReturnError(databaseErr)
-	
-		mock.ExpectRollback()
+
+	mock.ExpectRollback()
 
 	err := repository.Delete(id)
 	require.ErrorIs(t, err, databaseErr)
 }
 
-func TestCampaignRepositoryUpdate(t * testing.T) {
+func TestCampaignRepositoryUpdate(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := "campaign-123"
@@ -283,7 +285,7 @@ func TestCampaignRepositoryUpdate(t * testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestCampaignRepositoryUpdateReturnNotFound(t * testing.T) {
+func TestCampaignRepositoryUpdateReturnNotFound(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := "campaign-inexistente"
@@ -306,12 +308,12 @@ func TestCampaignRepositoryUpdateReturnNotFound(t * testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestCampaignRepositoryUpdateReturnsDatabaseError(t * testing.T) {
+func TestCampaignRepositoryUpdateReturnsDatabaseError(t *testing.T) {
 	repository, mock := NewRepositoryMock(t)
 
 	id := uuid.NewString()
 	databaseErr := errors.New("erro inesperado no banco")
-	
+
 	changes := &campaign.Campaign{
 		Name:    "Nome atualizado",
 		Content: "Conteúdo atualizado",
@@ -328,4 +330,34 @@ func TestCampaignRepositoryUpdateReturnsDatabaseError(t * testing.T) {
 	err := repository.Update(id, changes)
 
 	require.ErrorIs(t, err, databaseErr)
+}
+
+func TestCampaignRepositoryFetchCampaignsToBeSent(t *testing.T) {
+	t.Run("success", func(t *testing.T) {
+		repository, mock := NewRepositoryMock(t)
+		mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE status=\$1`).WithArgs("started").WillReturnRows(sqlmock.NewRows([]string{"id", "status"}).AddRow("id-1", "started"))
+		mock.ExpectQuery(`SELECT \* FROM "contacts" WHERE "contacts"\."campaign_id" = \$1`).WithArgs("id-1").WillReturnRows(sqlmock.NewRows([]string{"id", "email", "campaign_id"}).AddRow("contact-1", "test@example.com", "id-1"))
+		got, err := repository.FetchCampaignsToBeSent()
+		require.NoError(t, err)
+		require.Len(t, got, 1)
+		assert.Equal(t, campaign.StatusStarted, got[0].Status)
+		require.Len(t, got[0].Contacts, 1)
+		assert.Equal(t, "test@example.com", got[0].Contacts[0].Email)
+	})
+	t.Run("database error", func(t *testing.T) {
+		repository, mock := NewRepositoryMock(t)
+		expectedErr := errors.New("database error")
+		mock.ExpectQuery(`SELECT \* FROM "campaigns" WHERE status=\$1`).WithArgs("started").WillReturnError(expectedErr)
+		got, err := repository.FetchCampaignsToBeSent()
+		require.ErrorIs(t, err, expectedErr)
+		assert.Nil(t, got)
+	})
+}
+
+func TestCampaignRepositoryDeleteForeignKeyViolation(t *testing.T) {
+	repository, mock := NewRepositoryMock(t)
+	mock.ExpectBegin()
+	mock.ExpectExec(`DELETE FROM "campaigns" WHERE id = \$1`).WithArgs("id").WillReturnError(gorm.ErrForeignKeyViolated)
+	mock.ExpectRollback()
+	require.ErrorIs(t, repository.Delete("id"), errs.ErrForeignKeyViolated)
 }
