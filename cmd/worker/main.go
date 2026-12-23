@@ -23,10 +23,12 @@ func main() {
 	}
 
 	for {
+		fmt.Printf("%s find campaigns\n", time.Now())
+
 		campaigns, _ := service.FetchCampaignsToBeSent()
 	
 		for _, cp := range campaigns {
-			fmt.Printf("%s - campaign: %s", time.Now().Local().String(), cp)
+			fmt.Printf("%s - campaign: %s\n", time.Now().Local().String(), cp)
 
 			if err := service.SendEmail(&cp); err != nil {
 				fmt.Println("error sent email:", err)

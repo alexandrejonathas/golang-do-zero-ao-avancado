@@ -107,10 +107,10 @@ func TestCampaignStatusTransitions(t *testing.T) {
 		call     func(*campaign.Campaign) error
 		valid    bool
 	}{
-		{"start pending", campaign.StatusPending, campaign.StatusStarted, (*campaign.Campaign).Start, true},
-		{"start started", campaign.StatusStarted, campaign.StatusStarted, (*campaign.Campaign).Start, false},
-		{"cancel pending", campaign.StatusPending, campaign.StatusCanceled, (*campaign.Campaign).Cancel, true},
-		{"cancel done", campaign.StatusDone, campaign.StatusDone, (*campaign.Campaign).Cancel, false},
+		{"start pending", campaign.StatusPending, campaign.StatusStarted, func(c *campaign.Campaign) error { return c.Start("user-1") }, true},
+		{"start started", campaign.StatusStarted, campaign.StatusStarted, func(c *campaign.Campaign) error { return c.Start("user-1") }, false},
+		{"cancel pending", campaign.StatusPending, campaign.StatusCanceled, func(c *campaign.Campaign) error { return c.Cancel("user-1") }, true},
+		{"cancel done", campaign.StatusDone, campaign.StatusDone, func(c *campaign.Campaign) error { return c.Cancel("user-1") }, false},
 		{"done started", campaign.StatusStarted, campaign.StatusDone, (*campaign.Campaign).Done, true},
 		{"done pending", campaign.StatusPending, campaign.StatusPending, (*campaign.Campaign).Done, false},
 	} {
@@ -143,7 +143,7 @@ func TestCampaignUpdateContactScenarios(t *testing.T) {
 			require.NoError(t, err)
 			cp.Contacts[0].ID = "contact-1"
 			original := *cp
-			err = cp.Update(tc.campaignName, "Valid content for campaign", tc.contacts)
+			err = cp.Update(tc.campaignName, "Valid content for campaign", tc.contacts, "user-1")
 			if tc.errorText != "" {
 				require.ErrorContains(t, err, tc.errorText)
 				assert.Equal(t, original, *cp)
@@ -154,10 +154,4 @@ func TestCampaignUpdateContactScenarios(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestPendingRejectsInvalidStatus(t *testing.T) {
-	cp := campaign.Campaign{Status: campaign.StatusDone}
-	assert.ErrorIs(t, cp.Pending(), campaign.ErrInvalidStatus)
-	assert.Equal(t, campaign.StatusDone, cp.Status)
 }

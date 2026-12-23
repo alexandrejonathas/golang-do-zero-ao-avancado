@@ -2,6 +2,7 @@ package database
 
 import (
 	"errors"
+	"time"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/domain/campaign"
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
@@ -77,12 +78,15 @@ func (r *CampaignRepository) Update(id string, c *campaign.Campaign) error {
 		return campaign.ErrNotFound
 	}
 
-	return nil	
+	return nil
 }
 
 func (r *CampaignRepository) FetchCampaignsToBeSent() ([]campaign.Campaign, error) {
 	campaigns := make([]campaign.Campaign, 0)
-	result := r.DB.Preload("Contacts").Where("status=?", "started").Find(&campaigns)
+	cutoff := time.Now().Add(-5 * time.Minute)
+	result := r.DB.Preload("Contacts").
+		Where("status=? AND (updated_at IS NULL OR updated_at <= ?)", campaign.StatusStarted, cutoff).
+		Find(&campaigns)
 
 	if result.Error != nil {
 		return nil, result.Error

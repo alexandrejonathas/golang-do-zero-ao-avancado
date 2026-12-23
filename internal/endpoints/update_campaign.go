@@ -14,7 +14,9 @@ func (h *Handler) UpdateCampaign(w http.ResponseWriter, r *http.Request) (interf
 	var campaignDto contract.UpdateCampaignRequest
 	render.DecodeJSON(r.Body, &campaignDto)
 
-	err := h.CampaignService.Update(id, &campaignDto)
+	userId, _ := r.Context().Value(userIDKey).(string)
+
+	err := h.CampaignService.Update(id, &campaignDto, userId)
 
 	return nil, http.StatusNoContent, err
 }

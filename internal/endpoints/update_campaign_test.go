@@ -27,13 +27,13 @@ func TestUpdateCampaignWithError(t *testing.T) {
 
 	// Arrange
 	body := contract.UpdateCampaignRequest{
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(50),
+		Name:     faker.New().Lorem().Text(20),
+		Content:  faker.New().Lorem().Text(50),
 		Contacts: contacts,
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Update", mock.Anything, mock.Anything).Return(errors.New("error"))
+	serviceMock.On("Update", mock.Anything, mock.Anything, "user-1").Return(errors.New("error"))
 
 	handler := endpoints.Handler{
 		CampaignService: serviceMock,
@@ -43,6 +43,7 @@ func TestUpdateCampaignWithError(t *testing.T) {
 	json.NewEncoder(&buf).Encode(body)
 
 	req, _ := http.NewRequest("PUT", "/"+expectedId, &buf)
+	req = req.WithContext(endpoints.ContextWithUserID(req.Context(), "user-1"))
 	res := httptest.NewRecorder()
 
 	// Action
@@ -50,7 +51,7 @@ func TestUpdateCampaignWithError(t *testing.T) {
 
 	// Assert
 	assert.NotNil(err)
-	
+
 	serviceMock.AssertExpectations(t)
 }
 
@@ -61,16 +62,16 @@ func TestUpdateCampaignWithSuccess(t *testing.T) {
 
 	// Arrange
 	body := contract.UpdateCampaignRequest{
-		Name: faker.New().Lorem().Text(20),
-		Content: faker.New().Lorem().Text(50),
+		Name:     faker.New().Lorem().Text(20),
+		Content:  faker.New().Lorem().Text(50),
 		Contacts: contacts,
 	}
 
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.UpdateCampaignRequest) bool{
+	serviceMock.On("Update", mock.Anything, mock.MatchedBy(func(campaignDto *contract.UpdateCampaignRequest) bool {
 		return campaignDto.Name == body.Name &&
 			campaignDto.Content == body.Content
-	})).Return(nil)
+	}), "user-1").Return(nil)
 
 	handler := endpoints.Handler{
 		CampaignService: serviceMock,
@@ -80,6 +81,7 @@ func TestUpdateCampaignWithSuccess(t *testing.T) {
 	json.NewEncoder(&buf).Encode(body)
 
 	req, _ := http.NewRequest("PUT", "/"+expectedId, &buf)
+	req = req.WithContext(endpoints.ContextWithUserID(req.Context(), "user-1"))
 	res := httptest.NewRecorder()
 
 	// Action
@@ -88,6 +90,6 @@ func TestUpdateCampaignWithSuccess(t *testing.T) {
 	// Assert
 	assert.Nil(err)
 	assert.Equal(http.StatusNoContent, status)
-	
+
 	serviceMock.AssertExpectations(t)
 }

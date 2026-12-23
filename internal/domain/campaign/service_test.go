@@ -181,7 +181,7 @@ func TestCampaignUpdate(t *testing.T) {
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("Update", mock.Anything, mock.Anything).Return(nil)
 
-	err := service.Update(campaignId, updateCampaignRequest)
+	err := service.Update(campaignId, updateCampaignRequest, userId)
 
 	assert.Nil(err)
 
@@ -211,7 +211,7 @@ func TestCampaignUpdateNotFound(t *testing.T) {
 	// Cria uma validação para retornar o valor esperado com base na validação
 	repositoryMock.On("FindById", mock.Anything).Return(nil, campaign.ErrNotFound)
 
-	err := service.Update(uuid.NewString(), updateCampaignRequest)
+	err := service.Update(uuid.NewString(), updateCampaignRequest, userId)
 
 	assert.NotNil(err)
 
@@ -226,16 +226,22 @@ func TestSendEmail(t *testing.T) {
 		status    campaign.Status
 	}{
 		{"success", nil, nil, campaign.StatusDone},
-		{"send error returns to pending", errors.New("send failed"), nil, campaign.StatusPending},
+		{"send error retains started status", errors.New("send failed"), nil, campaign.StatusStarted},
 		{"repository error", nil, errors.New("update failed"), campaign.StatusDone},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := new(RepositoryMock)
 			cp := &campaign.Campaign{ID: "campaign-1", Status: campaign.StatusStarted}
 			svc := campaign.ServiceImpl{Repository: repo, SendMail: func(got *campaign.Campaign) error { assert.Same(t, cp, got); return tc.sendErr }}
-			repo.On("Update", cp.ID, mock.Anything).Return(tc.updateErr).Once()
+			if tc.sendErr == nil {
+				repo.On("Update", cp.ID, mock.Anything).Return(tc.updateErr).Once()
+			}
 			err := svc.SendEmail(cp)
-			assert.ErrorIs(t, err, tc.updateErr)
+			if tc.sendErr != nil {
+				assert.ErrorIs(t, err, tc.sendErr)
+			} else {
+				assert.ErrorIs(t, err, tc.updateErr)
+			}
 			assert.Equal(t, tc.status, cp.Status)
 			repo.AssertExpectations(t)
 		})
@@ -268,7 +274,7 @@ func TestServiceTransitions(t *testing.T) {
 		for _, scenario := range []string{"success", "find error", "invalid status", "update error"} {
 			t.Run(operation+"/"+scenario, func(t *testing.T) {
 				repo := new(RepositoryMock)
-				svc := campaign.ServiceImpl{Repository: repo}
+				svc := campaign.ServiceImpl{Repository: repo, SendMail: func(*campaign.Campaign) error { return errors.New("send failed") }}
 				cp := &campaign.Campaign{ID: "id", Status: campaign.StatusPending}
 				expectedErr := errors.New("repository error")
 				if scenario == "find error" {
@@ -287,9 +293,9 @@ func TestServiceTransitions(t *testing.T) {
 				}
 				var err error
 				if operation == "start" {
-					err = svc.Start(cp.ID)
+					err = svc.Start(cp.ID, "user-1")
 				} else {
-					err = svc.Cancel(cp.ID)
+					err = svc.Cancel(cp.ID, "user-1")
 				}
 				switch scenario {
 				case "success":
@@ -315,7 +321,7 @@ func TestServiceUpdateErrors(t *testing.T) {
 		repo := new(RepositoryMock)
 		repo.On("FindById", "id").Return(&campaign.Campaign{ID: "id"}, nil).Once()
 		svc := campaign.ServiceImpl{Repository: repo}
-		assert.Error(t, svc.Update("id", &contract.UpdateCampaignRequest{}))
+		assert.Error(t, svc.Update("id", &contract.UpdateCampaignRequest{}, "user-1"))
 		repo.AssertNotCalled(t, "Update", mock.Anything, mock.Anything)
 		repo.AssertExpectations(t)
 	})
@@ -328,7 +334,7 @@ func TestServiceUpdateErrors(t *testing.T) {
 		repo.On("Update", cp.ID, mock.Anything).Return(expectedErr).Once()
 		svc := campaign.ServiceImpl{Repository: repo}
 		request := &contract.UpdateCampaignRequest{Name: "Campaign updated", Content: "A valid campaign content", Contacts: []contract.UpdateContactRequest{{ID: cp.Contacts[0].ID, Email: "test@example.com"}}}
-		assert.ErrorIs(t, svc.Update(cp.ID, request), expectedErr)
+		assert.ErrorIs(t, svc.Update(cp.ID, request, "user-1"), expectedErr)
 		repo.AssertExpectations(t)
 	})
 }

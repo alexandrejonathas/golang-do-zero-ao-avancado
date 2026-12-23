@@ -8,8 +8,10 @@ import (
 
 func (h *Handler) StartCampaign(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
 	id := chi.URLParam(r, "id")
+	
+	userId, _ := r.Context().Value(userIDKey).(string)
 
-	err := h.CampaignService.Start(id)
+	err := h.CampaignService.Start(id, userId)
 
 	return nil, http.StatusNoContent, err
 }

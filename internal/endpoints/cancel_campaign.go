@@ -9,7 +9,9 @@ import (
 func (h *Handler) CancelCampaign(w http.ResponseWriter, r *http.Request) (interface{}, int, error) {
 	id := chi.URLParam(r, "id")
 
-	err := h.CampaignService.Cancel(id)
+	userId, _ := r.Context().Value(userIDKey).(string)
+	
+	err := h.CampaignService.Cancel(id, userId)
 
 	return nil, http.StatusNoContent, err
 }

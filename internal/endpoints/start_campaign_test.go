@@ -16,12 +16,12 @@ import (
 func TestStartCampaign(t *testing.T) {
 	expectedID := uuid.NewString()
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Start", expectedID).Return(nil)
+	serviceMock.On("Start", expectedID, "user-1").Return(nil)
 
 	routeContext := chi.NewRouteContext()
 	routeContext.URLParams.Add("id", expectedID)
 	req := httptest.NewRequest(http.MethodPut, "/"+expectedID, nil)
-	req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext))
+	req = req.WithContext(endpoints.ContextWithUserID(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext), "user-1"))
 
 	handler := endpoints.Handler{CampaignService: serviceMock}
 	body, status, err := handler.StartCampaign(httptest.NewRecorder(), req)
@@ -36,12 +36,12 @@ func TestStartCampaignReturnsError(t *testing.T) {
 	expectedID := uuid.NewString()
 	expectedError := campaign.ErrInvalidStatus
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Start", expectedID).Return(expectedError)
+	serviceMock.On("Start", expectedID, "user-1").Return(expectedError)
 
 	routeContext := chi.NewRouteContext()
 	routeContext.URLParams.Add("id", expectedID)
 	req := httptest.NewRequest(http.MethodPut, "/"+expectedID, nil)
-	req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext))
+	req = req.WithContext(endpoints.ContextWithUserID(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext), "user-1"))
 
 	handler := endpoints.Handler{CampaignService: serviceMock}
 	body, status, err := handler.StartCampaign(httptest.NewRecorder(), req)

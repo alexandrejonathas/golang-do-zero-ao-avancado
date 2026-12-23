@@ -12,9 +12,9 @@ type Service interface {
 	List() ([]Campaign, error)
 	FindById(id string) (*Campaign, error)
 	Delete(id string) error
-	Update(id string, updateCampaignDto *contract.UpdateCampaignRequest) error
-	Start(id string) error
-	Cancel(id string) error
+	Update(id string, updateCampaignDto *contract.UpdateCampaignRequest, userId string) error
+	Start(id string, userId string) error
+	Cancel(id string, userId string) error
 	FetchCampaignsToBeSent() ([]Campaign, error)
 	SendEmail(cp *Campaign) error
 }
@@ -77,7 +77,7 @@ func (s *ServiceImpl) Delete(id string) error {
 	return nil
 }
 
-func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaignRequest) error {
+func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaignRequest, userId string) error {
 	cp, err := s.Repository.FindById(id)
 
 	if err != nil {
@@ -85,7 +85,7 @@ func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaign
 	}
 
 	// Altera dados do objeto
-	if err := cp.Update(campaignRequest.Name, campaignRequest.Content, campaignRequest.Contacts); err != nil {
+	if err := cp.Update(campaignRequest.Name, campaignRequest.Content, campaignRequest.Contacts, userId); err != nil {
 		return err
 	}
 
@@ -97,14 +97,14 @@ func (s *ServiceImpl) Update(id string, campaignRequest *contract.UpdateCampaign
 	return nil
 }
 
-func (s *ServiceImpl) Start(id string) error {
+func (s *ServiceImpl) Start(id string, userId string) error {
 	cp, err := s.Repository.FindById(id)
 
 	if err != nil {
 		return err
 	}
 
-	if err := cp.Start(); err != nil {
+	if err := cp.Start(userId); err != nil {
 		return err
 	}
 
@@ -112,21 +112,12 @@ func (s *ServiceImpl) Start(id string) error {
 		return err
 	}
 
-	// problema dessa abordagem, caso ocorra algum problema e a aplicação crash antes do envio de email ser disparado, 
-	// esse evento nunca vai contecer, e o status vai ficar eternamente como started.
-	/*go func() {
-		if err := s.SendMail(cp); err != nil {
-			cp.Pending()
-		} else {
-			cp.Done()
-		}
-		s.Repository.Update(id, cp)
-	}()*/
+	go s.SendEmail(cp)
 
 	return nil
 }
 
-func (s *ServiceImpl) Cancel(id string) error {
+func (s *ServiceImpl) Cancel(id string, userId string) error {
 	cp, err := s.Repository.FindById(id)
 
 	if err != nil {
@@ -134,7 +125,7 @@ func (s *ServiceImpl) Cancel(id string) error {
 	}
 
 	// Altera dados do objeto
-	if err := cp.Cancel(); err != nil {
+	if err := cp.Cancel(userId); err != nil {
 		return err
 	}
 
@@ -159,10 +150,9 @@ func (s *ServiceImpl) FetchCampaignsToBeSent() ([]Campaign, error) {
 
 func (s *ServiceImpl) SendEmail(cp *Campaign) error {
 	if err := s.SendMail(cp); err != nil {
-		fmt.Print("Alterando status para pending:", cp)
-		cp.Pending()
+		fmt.Println("error send email:", cp)
+		return err
 	} else {
-		fmt.Print("Alterando status para done:", cp)
 		cp.Done()
 	}
 	if err := s.Repository.Update(cp.ID, cp); err != nil {

@@ -37,6 +37,8 @@ func TestCampaignRepositorySave(t *testing.T) {
 			string(c.Status),
 			c.CreatedAt,
 			c.CreatedBy,
+			sqlmock.AnyArg(),
+			c.UpdatedBy,
 		).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 
@@ -72,6 +74,8 @@ func TestCampaignRepositorySaveReturnsDatabaseError(t *testing.T) {
 			string(c.Status),
 			c.CreatedAt,
 			c.CreatedBy,
+			sqlmock.AnyArg(),
+			c.UpdatedBy,
 		).
 		WillReturnError(databaseErr)
 
@@ -274,7 +278,7 @@ func TestCampaignRepositoryUpdate(t *testing.T) {
 	mock.ExpectBegin()
 
 	mock.ExpectExec(`UPDATE "campaigns" SET`).
-		WithArgs(changes.Name, changes.Content, id).
+		WithArgs(changes.Name, changes.Content, sqlmock.AnyArg(), id).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 
 	mock.ExpectCommit()
@@ -297,7 +301,7 @@ func TestCampaignRepositoryUpdateReturnNotFound(t *testing.T) {
 	mock.ExpectBegin()
 
 	mock.ExpectExec(`UPDATE "campaigns" SET`).
-		WithArgs(changes.Name, changes.Content, id).
+		WithArgs(changes.Name, changes.Content, sqlmock.AnyArg(), id).
 		WillReturnResult(sqlmock.NewResult(0, 0))
 
 	mock.ExpectCommit()
@@ -322,7 +326,7 @@ func TestCampaignRepositoryUpdateReturnsDatabaseError(t *testing.T) {
 	mock.ExpectBegin()
 
 	mock.ExpectExec(`UPDATE "campaigns" SET`).
-		WithArgs(changes.Name, changes.Content, id).
+		WithArgs(changes.Name, changes.Content, sqlmock.AnyArg(), id).
 		WillReturnError(databaseErr)
 
 	mock.ExpectRollback()

@@ -32,6 +32,8 @@ type Campaign struct {
 	Status Status `validate:"required,oneof=pending started done"`
 	CreatedAt time.Time `validate:"required" gorm:"size:30"`
 	CreatedBy string `validate:"required" gorm:"size:50"`
+	UpdatedAt time.Time `gorm:"size:30"`
+	UpdatedBy string `gorm:"size:50"`
 }
 
 func NewCampaign(name string, content string, contactsRequest []contract.CreateContactRequest, userId string) (*Campaign, error) {
@@ -62,7 +64,7 @@ func NewCampaign(name string, content string, contactsRequest []contract.CreateC
 	return &campaign, nil
 }
 
-func (c *Campaign) Update(name string, content string, inputs []contract.UpdateContactRequest) error {
+func (c *Campaign) Update(name string, content string, inputs []contract.UpdateContactRequest, userId string) error {
 	if len(inputs) == 0 {
 		return errors.New("the campaign must have at least one contact")
 	}
@@ -106,6 +108,8 @@ func (c *Campaign) Update(name string, content string, inputs []contract.UpdateC
 	updated.Name = name
 	updated.Content = content
 	updated.Contacts = contacts
+	updated.UpdatedAt = time.Now()
+	updated.UpdatedBy = userId
 
 	if err := errs.ValidateStruct(updated); err != nil {
 		return err
@@ -115,36 +119,34 @@ func (c *Campaign) Update(name string, content string, inputs []contract.UpdateC
 	return nil
 }
 
-func (c *Campaign) Pending() error {
-	if c.Status == StatusStarted {
-		c.Status = StatusPending
-		return nil
+func (c *Campaign) Start(userId string) error {
+	if c.Status != StatusPending {
+		return ErrInvalidStatus
 	}
 
-	return ErrInvalidStatus
+	c.Status = StatusStarted
+	c.UpdatedAt = time.Now()
+	c.UpdatedBy = userId
+
+	return nil
 }
 
-func (c *Campaign) Start() error {
-	if c.Status == StatusPending {
-		c.Status = StatusStarted
-		return nil
+func (c *Campaign) Cancel(userId string) error {
+	if c.Status != StatusPending {
+		return ErrInvalidStatus
 	}
 
-	return ErrInvalidStatus
-}
+	c.Status = StatusCanceled
+	c.UpdatedAt = time.Now()
+	c.UpdatedBy = userId
 
-func (c *Campaign) Cancel() error {
-	if c.Status == StatusPending {
-		c.Status = StatusCanceled
-		return nil
-	}
-	return ErrInvalidStatus
+	return nil
 }
 
 func (c *Campaign) Done() error {
-	if c.Status == StatusStarted {
-		c.Status = StatusDone
-		return nil
+	if c.Status != StatusStarted {
+		return ErrInvalidStatus
 	}
-	return ErrInvalidStatus
+	c.Status = StatusDone
+	return nil
 }

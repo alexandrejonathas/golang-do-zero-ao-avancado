@@ -16,12 +16,12 @@ import (
 func TestCancelCampaign(t *testing.T) {
 	expectedID := uuid.NewString()
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Cancel", expectedID).Return(nil)
+	serviceMock.On("Cancel", expectedID, "user-1").Return(nil)
 
 	routeContext := chi.NewRouteContext()
 	routeContext.URLParams.Add("id", expectedID)
 	req := httptest.NewRequest(http.MethodPut, "/"+expectedID, nil)
-	req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext))
+	req = req.WithContext(endpoints.ContextWithUserID(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext), "user-1"))
 
 	handler := endpoints.Handler{CampaignService: serviceMock}
 	body, status, err := handler.CancelCampaign(httptest.NewRecorder(), req)
@@ -36,12 +36,12 @@ func TestCancelCampaignReturnsError(t *testing.T) {
 	expectedID := uuid.NewString()
 	expectedError := campaign.ErrInvalidStatus
 	serviceMock := new(ServiceMock)
-	serviceMock.On("Cancel", expectedID).Return(expectedError)
+	serviceMock.On("Cancel", expectedID, "user-1").Return(expectedError)
 
 	routeContext := chi.NewRouteContext()
 	routeContext.URLParams.Add("id", expectedID)
 	req := httptest.NewRequest(http.MethodPut, "/"+expectedID, nil)
-	req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext))
+	req = req.WithContext(endpoints.ContextWithUserID(context.WithValue(req.Context(), chi.RouteCtxKey, routeContext), "user-1"))
 
 	handler := endpoints.Handler{CampaignService: serviceMock}
 	body, status, err := handler.CancelCampaign(httptest.NewRecorder(), req)

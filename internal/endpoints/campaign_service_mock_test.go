@@ -23,7 +23,7 @@ func (s *ServiceMock) List() ([]campaign.Campaign, error) {
 
 func (r *ServiceMock) FindById(id string) (*campaign.Campaign, error) {
 	args := r.Called(id)
-	cp, _:= args.Get(0).(*campaign.Campaign)
+	cp, _ := args.Get(0).(*campaign.Campaign)
 	return cp, args.Error(1)
 }
 
@@ -32,18 +32,18 @@ func (r *ServiceMock) Delete(id string) error {
 	return args.Error(0)
 }
 
-func (s *ServiceMock) Update(id string, updateCampaignDto *contract.UpdateCampaignRequest) error {
-	args := s.Called(id, updateCampaignDto)
+func (s *ServiceMock) Update(id string, updateCampaignDto *contract.UpdateCampaignRequest, userId string) error {
+	args := s.Called(id, updateCampaignDto, userId)
 	return args.Error(0)
 }
 
-func (s *ServiceMock) Start(id string) error {
-	args := s.Called(id)
+func (s *ServiceMock) Start(id string, userId string) error {
+	args := s.Called(id, userId)
 	return args.Error(0)
 }
 
-func (s *ServiceMock) Cancel(id string) error {
-	args := s.Called(id)
+func (s *ServiceMock) Cancel(id string, userId string) error {
+	args := s.Called(id, userId)
 	return args.Error(0)
 }
 
