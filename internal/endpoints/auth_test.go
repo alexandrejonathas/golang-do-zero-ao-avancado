@@ -3,69 +3,105 @@ package endpoints_test
 import (
 	"context"
 	"errors"
-	"io"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/endpoints"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/oauth2"
 )
 
-type authTransport func(*http.Request) (*http.Response, error)
+// JWT com a claim sub igual a "user-1"; a validação é feita pelo mock.
+const authTestToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLTEifQ.signature"
 
-func (f authTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-
-func TestAuthRejectsRequests(t *testing.T) {
-	for _, tc := range []struct {
-		name, authorization string
-		transport           authTransport
-		status              int
-		body                string
-	}{
-		{"missing token", "", nil, http.StatusUnauthorized, "unauthorized"},
-		{"provider unavailable", "Bearer token", func(*http.Request) (*http.Response, error) { return nil, errors.New("unavailable") }, http.StatusInternalServerError, "error to connect the provider"},
-		{"invalid provider response", "Bearer invalid", func(r *http.Request) (*http.Response, error) {
-			return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: http.NoBody, Request: r}, nil
-		}, http.StatusInternalServerError, "error to connect the provider"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, "/", nil)
-			req.Header.Set("Authorization", tc.authorization)
-			if tc.transport != nil {
-				req = req.WithContext(context.WithValue(req.Context(), oauth2.HTTPClient, &http.Client{Transport: tc.transport}))
-			}
-			res := httptest.NewRecorder()
-			endpoints.Auth(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("unexpected next handler") })).ServeHTTP(res, req)
-			assert.Equal(t, tc.status, res.Code)
-			assert.True(t, strings.Contains(res.Body.String(), tc.body))
-		})
+func mockValidaToken(t *testing.T, validationErr error) {
+	t.Helper()
+	original := endpoints.ValidaToken
+	t.Cleanup(func() { endpoints.ValidaToken = original })
+	endpoints.ValidaToken = func(token string, ctx context.Context) error {
+		assert.Equal(t, authTestToken, token)
+		assert.NotNil(t, ctx)
+		return validationErr
 	}
+}
+
+func TestAuthWithoutToken(t *testing.T) {
+	original := endpoints.ValidaToken
+	t.Cleanup(func() { endpoints.ValidaToken = original })
+	endpoints.ValidaToken = func(string, context.Context) error {
+		t.Error("ValidaToken não deveria ser chamada")
+		return nil
+	}
+	handler := endpoints.Auth(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("próximo handler não deveria ser chamado")
+	}))
+
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	assert.Equal(t, http.StatusUnauthorized, res.Code)
+	assert.Contains(t, res.Body.String(), "unauthorized")
+}
+
+func TestAuthProviderError(t *testing.T) {
+	mockValidaToken(t, fmt.Errorf("provider: %w", errs.ErrProviderConnect))
+	handler := endpoints.Auth(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("próximo handler não deveria ser chamado")
+	}))
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Authorization", "Bearer "+authTestToken)
+	res := httptest.NewRecorder()
+
+	handler.ServeHTTP(res, req)
+
+	assert.Equal(t, http.StatusInternalServerError, res.Code)
+	assert.Contains(t, res.Body.String(), errs.ErrProviderConnect.Error())
+}
+
+func TestAuthInvalidToken(t *testing.T) {
+	validationErr := errors.New("invalid token")
+	mockValidaToken(t, validationErr)
+	handler := endpoints.Auth(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("próximo handler não deveria ser chamado")
+	}))
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Authorization", "Bearer "+authTestToken)
+	res := httptest.NewRecorder()
+
+	handler.ServeHTTP(res, req)
+
+	assert.Equal(t, http.StatusForbidden, res.Code)
+	assert.Contains(t, res.Body.String(), validationErr.Error())
+}
+
+func TestAuthValidToken(t *testing.T) {
+	mockValidaToken(t, nil)
+	calledNext := false
+	handler := endpoints.Auth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calledNext = true
+		userID, ok := endpoints.UserIDFromContext(r.Context())
+		assert.True(t, ok)
+		assert.Equal(t, "user-1", userID)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Authorization", "Bearer "+authTestToken)
+	res := httptest.NewRecorder()
+
+	handler.ServeHTTP(res, req)
+
+	assert.True(t, calledNext)
+	assert.Equal(t, http.StatusNoContent, res.Code)
 }
 
 func TestUserIDFromContext(t *testing.T) {
 	id, ok := endpoints.UserIDFromContext(context.Background())
 	assert.False(t, ok)
 	assert.Empty(t, id)
+
 	id, ok = endpoints.UserIDFromContext(endpoints.ContextWithUserID(context.Background(), "user-1"))
 	assert.True(t, ok)
 	assert.Equal(t, "user-1", id)
-}
-
-func TestAuthRejectsInvalidToken(t *testing.T) {
-	t.Setenv("PROVIDER_HOST", "provider")
-	t.Setenv("PROVIDER_PORT", "8080")
-	t.Setenv("PROVIDER_NAME", "test")
-	transport := authTransport(func(r *http.Request) (*http.Response, error) {
-		body := `{"issuer":"http://provider:8080/realms/test","jwks_uri":"http://provider:8080/keys"}`
-		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
-	})
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("Authorization", "Bearer invalid")
-	req = req.WithContext(context.WithValue(req.Context(), oauth2.HTTPClient, &http.Client{Transport: transport}))
-	res := httptest.NewRecorder()
-	endpoints.Auth(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("unexpected next handler") })).ServeHTTP(res, req)
-	assert.Equal(t, http.StatusForbidden, res.Code)
 }

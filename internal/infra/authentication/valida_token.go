@@ -28,7 +28,7 @@ func ValidaToken(token string, ctx context.Context) error {
 
 	if _, err := verifier.Verify(ctx, token); err != nil {
 		fmt.Println("err-verify:", err.Error())
-		return errs.ErrProviderVerify
+		return errs.ErrForbidden
 	}
 
 	return nil
