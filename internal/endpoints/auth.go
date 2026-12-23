@@ -2,12 +2,13 @@ package endpoints
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 
-	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/errs"
+	"github.com/alexandrejonathas/golang-do-zero-ao-avancado/internal/infra/authentication"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/go-chi/render"
 )
@@ -27,6 +28,9 @@ func UserIDFromContext(ctx context.Context) (string, bool) {
 	return userID, ok
 }
 
+type ValidaTokenFunc func(token string, ctx context.Context) error
+var ValidaToken ValidaTokenFunc = authentication.ValidaToken
+
 func Auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request){
 
@@ -40,28 +44,14 @@ func Auth(next http.Handler) http.Handler {
 
 		token := strings.Replace(bearerToken, "Bearer ", "", 1)
 
-		url_provider := fmt.Sprintf(
-			"http://%s:%s/realms/%s",
-			os.Getenv("PROVIDER_HOST"),
-			os.Getenv("PROVIDER_PORT"),
-			os.Getenv("PROVIDER_NAME"),
-		)
+		if err := ValidaToken(token, r.Context()); err != nil {
+			if (errors.Is(err, errs.ErrProviderConnect)) {
+				render.Status(r, http.StatusInternalServerError)
+			} else {
+				render.Status(r, http.StatusForbidden)
+			}
 
-		provider, err := oidc.NewProvider(r.Context(), url_provider)
-
-		if err != nil {
-			fmt.Println("err-provider:", err.Error())
-			render.Status(r, http.StatusInternalServerError)
-			render.JSON(w, r, map[string]string{"error": "error to connect the provider"})
-			return
-		}
-
-		verifier := provider.Verifier(&oidc.Config{ClientID: "campaign_provider"})
-
-		if _, err := verifier.Verify(r.Context(), token); err != nil {
-			fmt.Println("err-verify:", err.Error())
-			render.Status(r, http.StatusForbidden)
-			render.JSON(w, r, map[string]string{"error": "forbidden"})
+			render.JSON(w, r, map[string]string{"error": err.Error()})
 			return
 		}
 
